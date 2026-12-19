@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クイズのホーム</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Meiryo', sans-serif;
+  background: #F7F6F2;
+  color: #1a1a1a;
+  min-height: 100vh;
+  padding: 16px;
+}
+.container { max-width: 600px; margin: 0 auto; }
+.app-header {
+  padding: 12px 0 16px;
+  border-bottom: 1px solid #E0DED8;
+  margin-bottom: 18px;
+}
+.app-title { font-size: 22px; font-weight: 800; letter-spacing: 0.03em; }
+.app-sub { font-size: 14px; color: #666; margin-top: 4px; }
+.today-box {
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 22px;
+  font-size: 15px; line-height: 1.8;
+}
+.today-box.todo { background: #FFEBEE; border: 1.5px solid #E57373; color: #8E1B1B; }
+.today-box.clear { background: #F0FAF0; border: 1.5px solid #A5D6A7; color: #1B5E20; }
+.today-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.today-list { padding-left: 1.2em; }
+.subject { margin-bottom: 24px; }
+.subject-label {
+  font-size: 14px; font-weight: 700; color: #888; letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+.quiz-card {
+  display: flex; align-items: center; gap: 14px;
+  background: #fff; border: 1.5px solid #E0DED8; border-radius: 14px;
+  padding: 14px 16px; margin-bottom: 10px; min-height: 76px;
+  color: #1a1a1a; text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.quiz-card:hover, .quiz-card:active { border-color: #4A90D9; box-shadow: 0 2px 8px rgba(74,144,217,0.15); }
+.quiz-card.due { background: #FFEBEE; border-color: #E57373; }
+.quiz-card.due:hover, .quiz-card.due:active { border-color: #C62828; }
+.quiz-icon {
+  width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+  background: #F0EEE8;
+}
+.quiz-card.due .quiz-icon { background: #fff; }
+.quiz-info { flex: 1; }
+.quiz-name { font-size: 18px; font-weight: 700; line-height: 1.4; }
+.quiz-desc { font-size: 13px; color: #666; margin-top: 1px; line-height: 1.5; }
+.quiz-log { font-size: 13px; color: #444; margin-top: 4px; line-height: 1.5; }
+.quiz-due { display: inline-block; font-size: 12px; font-weight: 800; color: #fff; background: #D32F2F; border-radius: 6px; padding: 1px 8px; margin-top: 4px; }
+.quiz-next { font-size: 12px; color: #2E7D32; font-weight: 700; margin-top: 2px; }
+.arrow { font-size: 20px; color: #B0AEA8; }
+.loading { text-align: center; color: #888; padding: 30px 0; font-size: 15px; }
+.rule-note { font-size: 12px; color: #888; line-height: 1.7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="app-header">
+    <div class="app-title">クイズのホーム</div>
+    <div class="app-sub">やりたいクイズをえらんでね</div>
+  </div>
+  <div id="today"></div>
+  <div id="list"><div class="loading">読み込み中…</div></div>
+  <p class="rule-note">どのクイズも、間は3日まで（中3日まで）。前にやった日から4日目になると赤くなります。1セットを最後まで解いて結果が出ると、その日が記録されます。</p>
+</div>
+
+<script>
+// ============================================================
+// クイズの一覧（新しいクイズを足すときは、ここに1行足すだけ）
+//   subject : 教科（同じ教科のものがまとまって表示される）
+//   name    : ボタンに出す名前
+//   desc    : 名前の下に出す説明（なくてもよい）
+//   file    : ファイル名（リポジトリのいちばん上に置いたもの）
+//   icon    : ボタンの絵文字
+//   log     : やった記録の名前（クイズの中の DONE_LOG_KEY と同じにする）
+//   group   : 「今日やるクイズ」に出す名前（同じ log のものは1つにまとまる）
+// ============================================================
+const QUIZZES = [
+  { subject: "国語", name: "異なる意味クイズ",       desc: "漢字一字の意味がちがう熟語をえらぶ", file: "kanji_quiz_v3.html",   icon: "📖", log: "kanji_quiz_log",    group: "異なる意味クイズ" },
+  { subject: "国語", name: "書き順クイズ",           desc: "赤い画が何画目かをえらぶ",           file: "kakijun_quiz.html",    icon: "✏️", log: "kakijun_quiz_log",  group: "書き順クイズ" },
+  { subject: "国語", name: "慣用句・ことわざクイズ1", desc: "k001〜k050（1〜3まとめて記録）",    file: "kanyouku_quiz_1.html", icon: "💬", log: "kanyouku_log",      group: "慣用句・ことわざクイズ（1〜3のどれか）" },
+  { subject: "国語", name: "慣用句・ことわざクイズ2", desc: "k051〜k100（1〜3まとめて記録）",    file: "kanyouku_quiz_2.html", icon: "💬", log: "kanyouku_log",      group: "慣用句・ことわざクイズ（1〜3のどれか）" },
+  { subject: "国語", name: "慣用句・ことわざクイズ3", desc: "k101〜k150（1〜3まとめて記録）",    file: "kanyouku_quiz_3.html", icon: "💬", log: "kanyouku_log",      group: "慣用句・ことわざクイズ（1〜3のどれか）" },
+  { subject: "算数", name: "割合クイズ",             desc: "割合の暗算トレーニング",             file: "sansuu_wariai.html",   icon: "🧮", log: "sansuu_wariai_log", group: "割合クイズ" },
+];
+
+// 間は中3日まで：前にやった日から4日目（例：12/15にやったら12/19）から赤
+const DUE_DAYS = 4;
+
+const GAS_BASE = 'https://script.google.com/macros/s/AKfycby57apuF3WgTYIZqupha2vUhpXvJJhJhQL2zMUbwiBBiLAf6xKVM6ZVbNhfRE_ZMrR3/exec';
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function clean(a) {
+  return Array.isArray(a) ? a.filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) : [];
+}
+function merge(a, b) {
+  return [...new Set([...a, ...b])].sort().reverse().slice(0, 3);
+}
+function readLocal(key) {
+  try { return clean(JSON.parse(localStorage.getItem(key) || '[]')); } catch(e) { return []; }
+}
+function toDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function today0() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function md(d) { return `${d.getMonth() + 1}/${d.getDate()}`; }
+function daysSince(s) { return Math.round((today0() - toDate(s)) / 86400000); }
+
+// GASから記録を読む（8秒で返ってこなければブラウザの記録だけを使う）
+async function loadLog(key) {
+  const local = readLocal(key);
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(GAS_BASE + '?key=' + key + '&action=load', { signal: ctrl.signal });
+    clearTimeout(timer);
+    return merge(local, clean(JSON.parse(await res.text())));
+  } catch(e) {
+    return local;
+  }
+}
+
+function status(log) {
+  if (log.length === 0) return { due: true, text: 'まだやっていない', next: '' };
+  const last = log[0];
+  const due = daysSince(last) >= DUE_DAYS;
+  const deadline = toDate(last); deadline.setDate(deadline.getDate() + DUE_DAYS);
+  return {
+    due,
+    text: '前回：' + log.map(s => md(toDate(s))).join('・'),
+    next: due ? '' : `次は ${md(deadline)} までに`,
+  };
+}
+
+async function main() {
+  const keys = [...new Set(QUIZZES.map(q => q.log))];
+  const logs = {};
+  await Promise.all(keys.map(async k => { logs[k] = await loadLog(k); }));
+
+  // 今日やるクイズ（同じ記録のものは1つにまとめる）
+  const dueGroups = [];
+  const seen = new Set();
+  QUIZZES.forEach(q => {
+    if (seen.has(q.log)) return;
+    seen.add(q.log);
+    if (status(logs[q.log]).due) dueGroups.push(q.group || q.name);
+  });
+  document.getElementById('today').innerHTML = dueGroups.length
+    ? `<div class="today-box todo"><div class="today-title">⏰ 今日やるクイズ</div>
+         <ul class="today-list">${dueGroups.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>`
+    : `<div class="today-box clear"><div class="today-title">🎉 今日やらなければいけないクイズはありません</div>
+         次の期限は、それぞれのボタンに出ています。</div>`;
+
+  const subjects = [...new Set(QUIZZES.map(q => q.subject))];
+  document.getElementById('list').innerHTML = subjects.map(sub => `
+    <div class="subject">
+      <div class="subject-label">${esc(sub)}</div>
+      ${QUIZZES.filter(q => q.subject === sub).map(q => {
+        const st = status(logs[q.log]);
+        return `
+        <a class="quiz-card ${st.due ? 'due' : ''}" href="./${encodeURI(q.file)}">
+          <div class="quiz-icon">${q.icon || '📝'}</div>
+          <div class="quiz-info">
+            <div class="quiz-name">${esc(q.name)}</div>
+            ${q.desc ? `<div class="quiz-desc">${esc(q.desc)}</div>` : ''}
+            <div class="quiz-log">${esc(st.text)}</div>
+            ${st.due ? '<span class="quiz-due">今日やろう！</span>' : `<div class="quiz-next">${esc(st.next)}</div>`}
+          </div>
+          <div class="arrow">›</div>
+        </a>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+main();
+// ほかのクイズからもどってきたときに、記録を読み直す
+window.addEventListener('pageshow', e => { if (e.persisted) main(); });
+</script>
+</body>
+</html>

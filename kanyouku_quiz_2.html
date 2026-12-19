@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>慣用句・ことわざの空欄補充クイズ2（k051〜k100）</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Meiryo', sans-serif;
+  background: #F7F6F2;
+  color: #1a1a1a;
+  min-height: 100vh;
+  padding: 16px;
+}
+.container { max-width: 600px; margin: 0 auto; }
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid #E0DED8;
+  margin-bottom: 20px;
+}
+.app-title { font-size: 17px; font-weight: 700; color: #1a1a1a; letter-spacing: 0.03em; }
+.stock-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: #FFF3E0; color: #E65100;
+  font-size: 13px; font-weight: 600;
+  padding: 5px 12px; border-radius: 20px;
+  border: 1px solid #FFCC80;
+  cursor: pointer; transition: background 0.15s;
+}
+.stock-badge:hover { background: #FFE0B2; }
+.stock-dot { width: 8px; height: 8px; background: #E65100; border-radius: 50%; }
+.sync-status {
+  font-size: 11px; color: #999; text-align: right;
+  margin-bottom: 12px; min-height: 16px;
+}
+.sync-status.ok  { color: #4CAF50; }
+.sync-status.err { color: #E53935; }
+.mode-screen { padding: 8px 0; }
+.mode-label { font-size: 12px; font-weight: 600; color: #888; letter-spacing: 0.08em; margin-bottom: 12px; }
+.mode-card {
+  background: #fff; border: 1px solid #E0DED8; border-radius: 14px;
+  padding: 18px 20px; margin-bottom: 10px; cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  display: flex; align-items: center; gap: 14px;
+}
+.mode-card:hover { border-color: #4A90D9; box-shadow: 0 2px 8px rgba(74,144,217,0.12); }
+.mode-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.mode-icon.normal { background: #E8F4FD; }
+.mode-icon.review { background: #FFF3E0; }
+.mode-info { flex: 1; }
+.mode-name { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+.mode-desc { font-size: 13px; color: #666; line-height: 1.5; }
+.mode-card.disabled { opacity: 0.4; cursor: default; }
+.mode-card.disabled:hover { border-color: #E0DED8; box-shadow: none; }
+.empty-hint { font-size: 13px; color: #999; text-align: center; padding: 8px 0 0; }
+.progress-wrap { margin-bottom: 16px; }
+.progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.progress-mode { font-size: 12px; font-weight: 600; color: #888; letter-spacing: 0.06em; }
+.progress-count { font-size: 13px; color: #555; }
+.progress-bar { height: 5px; background: #E0DED8; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: #4A90D9; border-radius: 3px; transition: width 0.3s ease; }
+.progress-fill.review { background: #E65100; }
+.question-card {
+  background: #fff; border: 1px solid #E0DED8; border-radius: 16px;
+  padding: 20px; margin-bottom: 12px;
+}
+.kanji-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #EEF2FF; color: #3730A3;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;
+}
+.question-text { font-size: 16px; line-height: 1.7; color: #1a1a1a; }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.choice-btn {
+  background: #fff; border: 1.5px solid #D8D6D0;
+  border-radius: 12px; padding: 13px 16px;
+  font-size: 16px; color: #1a1a1a;
+  text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  transition: border-color 0.15s, background 0.15s;
+  font-family: inherit;
+}
+.choice-btn:hover:not(:disabled) { border-color: #4A90D9; background: #F5F9FE; }
+.choice-btn:disabled { cursor: default; }
+.choice-btn.correct { background: #F0FAF0; border-color: #4CAF50; color: #1B5E20; }
+.choice-btn.wrong   { background: #FFF0F0; border-color: #E53935; color: #7F0000; }
+.choice-btn.reveal  { background: #F0FAF0; border-color: #4CAF50; color: #1B5E20; }
+.choice-mark {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #F0EEE8; color: #555;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.correct .choice-mark { background: #4CAF50; color: #fff; }
+.wrong   .choice-mark { background: #E53935; color: #fff; }
+.reveal  .choice-mark { background: #4CAF50; color: #fff; }
+.result-box {
+  border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+  font-size: 14px; line-height: 1.9;
+}
+.result-box.correct-box { background: #F0FAF0; border: 1px solid #A5D6A7; color: #1B5E20; }
+.result-box.wrong-box   { background: #FFF0F0; border: 1px solid #FFCDD2; color: #7F0000; }
+.result-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.action-row { display: flex; flex-direction: column; gap: 8px; }
+.btn-primary {
+  background: #1a1a1a; color: #fff;
+  border: none; border-radius: 12px;
+  padding: 14px; font-size: 15px; font-weight: 600;
+  cursor: pointer; width: 100%; font-family: inherit;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: #333; }
+.btn-secondary {
+  background: #fff; color: #1a1a1a;
+  border: 1.5px solid #D8D6D0; border-radius: 12px;
+  padding: 12px; font-size: 14px; font-weight: 500;
+  cursor: pointer; width: 100%; font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-secondary:hover { background: #F5F4F0; border-color: #B0AEA8; }
+.btn-stock {
+  background: #FFF3E0; color: #E65100;
+  border: 1.5px solid #FFCC80; border-radius: 12px;
+  padding: 12px; font-size: 14px; font-weight: 600;
+  cursor: pointer; width: 100%; font-family: inherit;
+  transition: background 0.15s;
+}
+.btn-stock:hover { background: #FFE0B2; }
+.btn-unstock {
+  background: #F5F4F0; color: #888;
+  border: 1.5px solid #D8D6D0; border-radius: 12px;
+  padding: 12px; font-size: 14px; font-weight: 500;
+  cursor: pointer; width: 100%; font-family: inherit;
+  transition: background 0.15s;
+}
+.btn-unstock:hover { background: #E8E6E0; }
+.score-screen {
+  background: #fff; border: 1px solid #E0DED8; border-radius: 16px;
+  padding: 32px 24px; text-align: center; margin-bottom: 16px;
+}
+.score-number { font-size: 56px; font-weight: 800; color: #1a1a1a; line-height: 1; }
+.score-denom  { font-size: 20px; color: #999; margin-bottom: 6px; }
+.score-msg    { font-size: 16px; color: #444; margin-bottom: 24px; }
+.score-sub-title { font-size: 13px; font-weight: 700; color: #888; letter-spacing: 0.06em; margin-bottom: 12px; text-align: left; }
+.stock-list-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #F9F8F5; border-radius: 10px; padding: 12px 14px;
+  margin-bottom: 8px; font-size: 14px;
+}
+.stock-item-kanji { font-weight: 700; color: #3730A3; font-size: 16px; }
+.stock-item-words { color: #555; font-size: 13px; flex: 1; padding: 0 10px; }
+.btn-remove-stock {
+  background: none; border: 1px solid #D8D6D0; border-radius: 8px;
+  padding: 4px 10px; font-size: 12px; color: #888; cursor: pointer;
+  font-family: inherit;
+}
+.btn-remove-stock:hover { background: #F0EEE8; color: #555; }
+.empty-stock { text-align: center; color: #aaa; font-size: 14px; padding: 16px 0; }
+.loading-screen { text-align: center; padding: 60px 20px; color: #888; font-size: 15px; }
+.spinner {
+  display: inline-block; width: 24px; height: 24px;
+  border: 2px solid #E0DED8; border-top-color: #4A90D9;
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+  margin-bottom: 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<!-- ホームへもどるボタン（全クイズ共通） -->
+<div style="max-width:720px;margin:0 auto 8px;padding:0 2px;"><a href="./index.html" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;background:#fff;border:1.5px solid #D8D6D0;border-radius:22px;color:#1a1a1a;text-decoration:none;font-size:15px;font-weight:700;font-family:'Hiragino Kaku Gothic ProN','Hiragino Sans','Meiryo',sans-serif;">🏠 ホームへ</a></div>
+
+<div class="container">
+  <div class="app-header">
+    <span class="app-title">慣用句・ことわざの空欄補充クイズ2（k051〜k100）</span>
+    <div class="stock-badge" onclick="goHome()" id="stockBadge">
+      <span class="stock-dot"></span>
+      <span id="stockCount">0</span>問 ストック中
+    </div>
+  </div>
+  <div id="syncStatus" class="sync-status"></div>
+  <div id="root"></div>
+</div>
+
+<script>
+// ============================================================
+// GAS エンドポイント（更新不要）
+// ============================================================
+const GAS_BASE = 'https://script.google.com/macros/s/AKfycby57apuF3WgTYIZqupha2vUhpXvJJhJhQL2zMUbwiBBiLAf6xKVM6ZVbNhfRE_ZMrR3/exec';
+const QUIZ_KEY = 'kanyouku_quiz_2';
+const GAS_URL = GAS_BASE + '?key=' + QUIZ_KEY;          // ストック
+const POS_URL = GAS_BASE + '?key=' + QUIZ_KEY + '_pos'; // 通常モードの続きの位置
+const POS_LOCAL = QUIZ_KEY + '_pos';                    // ブラウザ保存用の名前
+
+// ============================================================
+// 問題データ（問題を追加するときはここに足していく）
+// kanji には「（　）に入る言葉の種類」を入れる
+// ============================================================
+const ALL_QUESTIONS = [
+  {
+    "id": "k051",
+    "kanji": "体の部分",
+    "idiom": "口をとがらせる",
+    "question": "おやつを半分にされた弟は、不満そうに（　）をとがらせた。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "口"
+      },
+      {
+        "label": "イ",
+        "word": "頭"
+      },
+      {
+        "label": "ウ",
+        "word": "鼻"
+      },
+      {
+        "label": "エ",
+        "word": "耳"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「口」。\n「口をとがらせる」は、くちびるをつき出して、不満そうな顔をすることです。\n「不満そうに」が手がかりです。「頭・鼻・耳をとがらせる」とは言いません。\n【書き方】漢字で「口」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k052",
+    "kanji": "動物・生き物",
+    "idiom": "雀の涙",
+    "question": "お手伝いをがんばったのに、おこづかいは（　）の涙ほどしか上がらなかった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "鶴"
+      },
+      {
+        "label": "イ",
+        "word": "亀"
+      },
+      {
+        "label": "ウ",
+        "word": "犬"
+      },
+      {
+        "label": "エ",
+        "word": "雀"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「雀」。\n「雀（すずめ）の涙」は、ほんの少しであることのたとえです。\n小さな雀の涙のように少ない、という意味です。\n【書き方】「雀（すずめ）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k053",
+    "kanji": "自然・もの",
+    "idiom": "灯台もと暗し",
+    "question": "さがしていたメガネが自分の頭の上にあったなんて、（　）もと暗しだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "電灯"
+      },
+      {
+        "label": "イ",
+        "word": "街灯"
+      },
+      {
+        "label": "ウ",
+        "word": "灯台"
+      },
+      {
+        "label": "エ",
+        "word": "月夜"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「灯台」。\n「灯台もと暗し」は、身近なことは、かえって気づきにくいことです。\nこの「灯台」は海の灯台ではなく、昔の部屋の明かりをのせる台のことです。台のすぐ下は暗かったことからできた言葉です。\n【書き方】漢字で「灯台」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k054",
+    "kanji": "数字",
+    "idiom": "七転び八起き",
+    "question": "何度失敗してもあきらめずに挑戦する。七転び（　）起きの気持ちが大切だ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "八"
+      },
+      {
+        "label": "イ",
+        "word": "三"
+      },
+      {
+        "label": "ウ",
+        "word": "六"
+      },
+      {
+        "label": "エ",
+        "word": "九"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「八」。\n「七転び八起き」は、何度失敗しても、あきらめずに立ち上がることです。\n七回転んでも八回起き上がる、という意味です。\n【書き方】漢数字で「八」と書きます。\n【出題】富士見2023年度の大問四（慣用句・ことわざに入る数字）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k055",
+    "kanji": "動きのことば",
+    "idiom": "油を売る",
+    "question": "おつかいの帰りに公園で油を（　）、母にしかられた。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "買って"
+      },
+      {
+        "label": "イ",
+        "word": "注いで"
+      },
+      {
+        "label": "ウ",
+        "word": "流して"
+      },
+      {
+        "label": "エ",
+        "word": "売って"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「売って」。\n「油を売る」は、むだ話などをして、仕事のとちゅうでなまけることです。\n昔の油売りが、客と長話をしながら売っていたことからできた言葉です。\n【書き方】漢字と送りがなで「売って」と書きます。\n【出題】富士見2018・2019年度の大問四（あとに続く言葉を選ぶ）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k056",
+    "kanji": "体の部分",
+    "idiom": "肩をすくめる",
+    "question": "「また宿題を忘れたの？」と言われて、兄は気まずそうに（　）をすくめた。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "腰"
+      },
+      {
+        "label": "イ",
+        "word": "手"
+      },
+      {
+        "label": "ウ",
+        "word": "肩"
+      },
+      {
+        "label": "エ",
+        "word": "胸"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「肩」。\n「肩をすくめる」は、肩を少し上げて体を小さくするしぐさで、気まずいとき・あきれたとき・困ったときにします。\n開智2026年度第1回の長文の空欄に、まさにこの「肩をすくめる」が出ました。「腰・手・胸をすくめる」とは言いません。\n【書き方】「肩（かた）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k057",
+    "kanji": "動物・生き物",
+    "idiom": "能ある鷹は爪をかくす",
+    "question": "本当に力のある人は、それをじまんしない。能ある（　）は爪をかくすというものだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "猫"
+      },
+      {
+        "label": "イ",
+        "word": "熊"
+      },
+      {
+        "label": "ウ",
+        "word": "鷹"
+      },
+      {
+        "label": "エ",
+        "word": "虎"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「鷹」。\n「能ある鷹（たか）は爪をかくす」は、本当に力のある人は、それをむやみに見せびらかさないことです。\n「本当に力のある人は、それをじまんしない」が意味を言いかえています。\n【書き方】「鷹（たか）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k058",
+    "kanji": "自然・もの",
+    "idiom": "のれんに腕押し",
+    "question": "何度注意しても、相手はへらへらしているだけで、（　）に腕押しだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "かべ"
+      },
+      {
+        "label": "イ",
+        "word": "のれん"
+      },
+      {
+        "label": "ウ",
+        "word": "戸"
+      },
+      {
+        "label": "エ",
+        "word": "たたみ"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「のれん」。\n「のれんに腕押し」は、いくらやっても、手ごたえやききめがないことです。\nやわらかい布ののれんを腕でおしても、手ごたえがないことからできた言葉です。\n【書き方】ひらがなで「のれん」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k059",
+    "kanji": "数字",
+    "idiom": "一寸の虫にも五分の魂",
+    "question": "小さな子どもにも、子どもなりの考えがある。一寸の虫にも（　）分の魂だ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "一"
+      },
+      {
+        "label": "イ",
+        "word": "五"
+      },
+      {
+        "label": "ウ",
+        "word": "三"
+      },
+      {
+        "label": "エ",
+        "word": "十"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「五」。\n「一寸の虫にも五分の魂」は、小さく弱いものにも、それなりの考えや意地があるので、ばかにしてはいけないことです。\n「一寸」の半分が「五分」です。\n【書き方】漢数字で「五」と書きます。\n【出題】富士見2023年度の大問四（慣用句・ことわざに入る数字）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k060",
+    "kanji": "動きのことば",
+    "idiom": "お茶をにごす",
+    "question": "答えにつまった兄は、笑ってお茶を（　）。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "こがした"
+      },
+      {
+        "label": "イ",
+        "word": "まぜた"
+      },
+      {
+        "label": "ウ",
+        "word": "にごした"
+      },
+      {
+        "label": "エ",
+        "word": "かぶった"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「にごした」。\n「お茶をにごす」は、いいかげんなことを言って、その場をごまかすことです。\n「答えにつまった」が手がかりです。\n【書き方】ひらがなで「にごした」と書きます。\n【出題】富士見2018・2019年度の大問四（あとに続く言葉を選ぶ）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k061",
+    "kanji": "体の部分",
+    "idiom": "耳が痛い",
+    "question": "「準備をしない人は伸びない」という先生の話は、宿題を忘れたぼくには（　）が痛かった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "目"
+      },
+      {
+        "label": "イ",
+        "word": "鼻"
+      },
+      {
+        "label": "ウ",
+        "word": "肩"
+      },
+      {
+        "label": "エ",
+        "word": "耳"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「耳」。\n「耳が痛い」は、自分の悪いところを言われているようで、聞くのがつらいことです。\n宿題を忘れた「ぼく」には、先生の話が自分のことのように聞こえています。体がほんとうに痛いのではありません。\n【書き方】漢字で「耳」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k062",
+    "kanji": "動物・生き物",
+    "idiom": "犬も歩けば棒に当たる",
+    "question": "（　）も歩けば棒に当たるというが、散歩のとちゅうで百円玉を拾った。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "猫"
+      },
+      {
+        "label": "イ",
+        "word": "犬"
+      },
+      {
+        "label": "ウ",
+        "word": "馬"
+      },
+      {
+        "label": "エ",
+        "word": "牛"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「犬」。\n「犬も歩けば棒に当たる」には、①出しゃばると災難にあう、②何かをすると思いがけない幸運にあう、の二つの意味があります。この文は②の意味です。\n【書き方】漢字で「犬」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k063",
+    "kanji": "自然・もの",
+    "idiom": "雨降って地固まる",
+    "question": "大げんかのあと、二人は前より仲よくなった。（　）降って地固まるだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "雪"
+      },
+      {
+        "label": "イ",
+        "word": "風"
+      },
+      {
+        "label": "ウ",
+        "word": "霜"
+      },
+      {
+        "label": "エ",
+        "word": "雨"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「雨」。\n「雨降って地固まる」は、もめごとのあとは、かえって前よりよい関係になることです。\n雨のあと、地面がかたくなることからできた言葉です。\n【書き方】漢字で「雨」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k064",
+    "kanji": "数字",
+    "idiom": "千里の道も一歩から",
+    "question": "大きな目標も、毎日の小さな努力から。千里の道も（　）歩からだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "十"
+      },
+      {
+        "label": "イ",
+        "word": "百"
+      },
+      {
+        "label": "ウ",
+        "word": "千"
+      },
+      {
+        "label": "エ",
+        "word": "一"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「一」。\n「千里の道も一歩から」は、大きなことも、手近なことから始まることです。\n【書き方】漢数字で「一」と書きます。\n【出題】富士見2023年度の大問四（慣用句・ことわざに入る数字）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k065",
+    "kanji": "動きのことば",
+    "idiom": "手のひらを返す",
+    "question": "試合に勝ったとたん、まわりの人は手のひらを（　）ようにほめ始めた。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "ふる"
+      },
+      {
+        "label": "イ",
+        "word": "たたく"
+      },
+      {
+        "label": "ウ",
+        "word": "返す"
+      },
+      {
+        "label": "エ",
+        "word": "合わせる"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「返す」。\n「手のひらを返す」は、それまでとは態度をがらりと変えることです。\n【書き方】漢字と送りがなで「返す」と書きます。\n【出題】富士見2018・2019年度の大問四（あとに続く言葉を選ぶ）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k066",
+    "kanji": "体の部分",
+    "idiom": "舌を巻く",
+    "question": "小学生とは思えないピアノの演奏に、プロの先生も（　）を巻いた。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "舌"
+      },
+      {
+        "label": "イ",
+        "word": "首"
+      },
+      {
+        "label": "ウ",
+        "word": "腕"
+      },
+      {
+        "label": "エ",
+        "word": "胸"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「舌」。\n「舌を巻く」は、すばらしくて、とても感心することです。\n富士見2019年度の大問四に出た語です。「首・腕・胸を巻く」とは言いません。\n【書き方】漢字で「舌」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k067",
+    "kanji": "動物・生き物",
+    "idiom": "鶴の一声",
+    "question": "話し合いがまとまらなかったが、校長先生の（　）の一声で決まった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "鳩"
+      },
+      {
+        "label": "イ",
+        "word": "鷹"
+      },
+      {
+        "label": "ウ",
+        "word": "雀"
+      },
+      {
+        "label": "エ",
+        "word": "鶴"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「鶴」。\n「鶴（つる）の一声」は、えらい人や力のある人の一言で、ものごとが決まることです。\n富士見2023年度の大問四に「鶴の□声」（数字を書く問題）として出た語です。\n【書き方】「鶴（つる）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k068",
+    "kanji": "自然・もの",
+    "idiom": "覆水盆に返らず",
+    "question": "一度言ってしまった言葉は取り消せない。覆水（　）に返らずだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "器"
+      },
+      {
+        "label": "イ",
+        "word": "盆"
+      },
+      {
+        "label": "ウ",
+        "word": "皿"
+      },
+      {
+        "label": "エ",
+        "word": "鍋"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「盆」。\n「覆水（ふくすい）盆（ぼん）に返らず」は、一度してしまったことは、取り返しがつかないことです。\nこぼした水はお盆にもどらない、というたとえです。\n【書き方】「盆（ぼん）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k069",
+    "kanji": "数字",
+    "idiom": "一を聞いて十を知る",
+    "question": "姉は頭の回転が速く、一を聞いて（　）を知るタイプだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "百"
+      },
+      {
+        "label": "イ",
+        "word": "二"
+      },
+      {
+        "label": "ウ",
+        "word": "十"
+      },
+      {
+        "label": "エ",
+        "word": "三"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「十」。\n「一を聞いて十を知る」は、ほんの少し聞いただけで、全部がわかるほどかしこいことです。\n【書き方】漢数字で「十」と書きます。\n【出題】富士見2023年度の大問四（慣用句・ことわざに入る数字）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k070",
+    "kanji": "動きのことば",
+    "idiom": "ねこをかぶる",
+    "question": "先生の前では、弟はねこを（　）おとなしくしている。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "かぶって"
+      },
+      {
+        "label": "イ",
+        "word": "ひいて"
+      },
+      {
+        "label": "ウ",
+        "word": "わすれて"
+      },
+      {
+        "label": "エ",
+        "word": "のせて"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「かぶって」。\n「ねこをかぶる」は、本当の性格をかくして、おとなしそうにふるまうことです。\n【書き方】ひらがなで「かぶって」と書きます。\n【出題】富士見2018・2019年度の大問四（あとに続く言葉を選ぶ）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k071",
+    "kanji": "体の部分",
+    "idiom": "目が回る",
+    "question": "お店がこみ合って、店員さんは（　）が回るほどいそがしかった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "耳"
+      },
+      {
+        "label": "イ",
+        "word": "鼻"
+      },
+      {
+        "label": "ウ",
+        "word": "足"
+      },
+      {
+        "label": "エ",
+        "word": "目"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「目」。\n「目が回る」は、目まいがするほど、とてもいそがしいことです。\n「いそがしかった」が手がかりです。\n【書き方】漢字で「目」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k072",
+    "kanji": "動物・生き物",
+    "idiom": "袋のねずみ",
+    "question": "出口をふさがれて、どろぼうは袋の（　）になった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "ねずみ"
+      },
+      {
+        "label": "イ",
+        "word": "ねこ"
+      },
+      {
+        "label": "ウ",
+        "word": "たぬき"
+      },
+      {
+        "label": "エ",
+        "word": "うさぎ"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「ねずみ」。\n「袋のねずみ」は、にげ道がなく、どうにもならないことです。\n「出口をふさがれて」が手がかりです。\n【書き方】ひらがなで「ねずみ」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k073",
+    "kanji": "自然・もの",
+    "idiom": "光陰矢のごとし",
+    "question": "六年間はあっという間だった。光陰（　）のごとしだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "風"
+      },
+      {
+        "label": "イ",
+        "word": "雲"
+      },
+      {
+        "label": "ウ",
+        "word": "矢"
+      },
+      {
+        "label": "エ",
+        "word": "鳥"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「矢」。\n「光陰（こういん）矢のごとし」は、月日がたつのは、飛ぶ矢のようにとても早いことです。\n「あっという間」が手がかりです。\n【書き方】漢字で「矢」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k074",
+    "kanji": "数字",
+    "idiom": "一難去ってまた一難",
+    "question": "やっと宿題が終わったと思ったら、テストのお知らせだ。（　）難去ってまた（　）難だ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "二"
+      },
+      {
+        "label": "イ",
+        "word": "三"
+      },
+      {
+        "label": "ウ",
+        "word": "大"
+      },
+      {
+        "label": "エ",
+        "word": "一"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「一」。\n「一難去ってまた一難」は、困ったことが終わったと思ったら、また次の困ったことが起こることです。\n【書き方】漢数字で「一」と書きます。\n【出題】富士見2023年度の大問四（慣用句・ことわざに入る数字）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k075",
+    "kanji": "動きのことば",
+    "idiom": "水をあける",
+    "question": "マラソンで、二位の選手に大きく水を（　）優勝した。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "あけて"
+      },
+      {
+        "label": "イ",
+        "word": "さして"
+      },
+      {
+        "label": "ウ",
+        "word": "かけて"
+      },
+      {
+        "label": "エ",
+        "word": "ながして"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「あけて」。\n「水をあける」は、競争相手に大きな差をつけることです。\n「水をさす」は「じゃまをする」という意味なので、この文には合いません。\n【書き方】ひらがなで「あけて」と書きます。\n【出題】富士見2018・2019年度の大問四（あとに続く言葉を選ぶ）と同じ系統です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k076",
+    "kanji": "体の部分",
+    "idiom": "口がすべる",
+    "question": "つい（　）がすべって、友だちのひみつを話してしまった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "口"
+      },
+      {
+        "label": "イ",
+        "word": "目"
+      },
+      {
+        "label": "ウ",
+        "word": "耳"
+      },
+      {
+        "label": "エ",
+        "word": "鼻"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「口」。\n「口がすべる」は、言ってはいけないことを、うっかり言ってしまうことです。\n「つい」「話してしまった」が手がかりです。\n【書き方】漢字で「口」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k077",
+    "kanji": "動物・生き物",
+    "idiom": "豚に真珠",
+    "question": "ねうちのわからない人に宝石をあげても、（　）に真珠だ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "牛"
+      },
+      {
+        "label": "イ",
+        "word": "豚"
+      },
+      {
+        "label": "ウ",
+        "word": "羊"
+      },
+      {
+        "label": "エ",
+        "word": "馬"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「豚」。\n「豚（ぶた）に真珠」は、ねうちのわからない人に、よいものをあたえてもむだなことです。「猫に小判」と同じ意味です。\n【書き方】「豚（ぶた）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k078",
+    "kanji": "自然・もの",
+    "idiom": "鉄は熱いうちに打て",
+    "question": "やる気のあるうちに始めよう。（　）は熱いうちに打て、だ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "金"
+      },
+      {
+        "label": "イ",
+        "word": "鉄"
+      },
+      {
+        "label": "ウ",
+        "word": "石"
+      },
+      {
+        "label": "エ",
+        "word": "銅"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「鉄」。\n「鉄は熱いうちに打て」は、ものごとは、ちょうどよいときをのがさずに行うべきだということです。\n鉄は熱くてやわらかいうちに打って形を作ることからできた言葉です。\n【書き方】漢字で「鉄」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k079",
+    "kanji": "体の部分",
+    "idiom": "手をぬく",
+    "question": "そうじの（　）をぬいて、先生に注意された。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "足"
+      },
+      {
+        "label": "イ",
+        "word": "目"
+      },
+      {
+        "label": "ウ",
+        "word": "手"
+      },
+      {
+        "label": "エ",
+        "word": "腕"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「手」。\n「手をぬく」は、やるべきことをいいかげんにすませることです。\n「先生に注意された」が手がかりです。\n【書き方】漢字で「手」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k080",
+    "kanji": "動物・生き物",
+    "idiom": "雀百まで踊り忘れず",
+    "question": "祖父は今でも、子どものころに覚えた歌を口ずさむ。（　）百まで踊り忘れずだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "鶴"
+      },
+      {
+        "label": "イ",
+        "word": "雀"
+      },
+      {
+        "label": "ウ",
+        "word": "猿"
+      },
+      {
+        "label": "エ",
+        "word": "犬"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「雀」。\n「雀（すずめ）百まで踊り忘れず」は、小さいころに身についたことは、年をとっても忘れないことです。\n【書き方】「雀（すずめ）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k081",
+    "kanji": "自然・もの",
+    "idiom": "根も葉もない",
+    "question": "わたしが転校するなんて、根も（　）もないうわさだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "花"
+      },
+      {
+        "label": "イ",
+        "word": "実"
+      },
+      {
+        "label": "ウ",
+        "word": "葉"
+      },
+      {
+        "label": "エ",
+        "word": "枝"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「葉」。\n「根も葉もない」は、何の根拠もないことです。\n富士見2021年度第1回の大問四に出た語です。\n【書き方】漢字で「葉」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k082",
+    "kanji": "体の部分",
+    "idiom": "顔から火が出る",
+    "question": "みんなの前で転んでしまい、（　）から火が出るほどはずかしかった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "顔"
+      },
+      {
+        "label": "イ",
+        "word": "口"
+      },
+      {
+        "label": "ウ",
+        "word": "耳"
+      },
+      {
+        "label": "エ",
+        "word": "手"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「顔」。\n「顔から火が出る」は、顔が真っ赤になるほど、とてもはずかしいことです。\n「はずかしかった」が手がかりです。\n【書き方】漢字で「顔」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k083",
+    "kanji": "動物・生き物",
+    "idiom": "馬子にも衣装",
+    "question": "ふだんはだらしない兄も、スーツを着るとりっぱに見える。（　）子にも衣装だ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "牛"
+      },
+      {
+        "label": "イ",
+        "word": "馬"
+      },
+      {
+        "label": "ウ",
+        "word": "犬"
+      },
+      {
+        "label": "エ",
+        "word": "鳥"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「馬」。\n「馬子（まご）にも衣装」は、どんな人でも、きちんとした服を着ればりっぱに見えることです。\n【書き方】漢字で「馬」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k084",
+    "kanji": "自然・もの",
+    "idiom": "水を差す",
+    "question": "せっかく楽しい雰囲気だったのに、兄の一言が（　）を差した。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "油"
+      },
+      {
+        "label": "イ",
+        "word": "水"
+      },
+      {
+        "label": "ウ",
+        "word": "火"
+      },
+      {
+        "label": "エ",
+        "word": "塩"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「水」。\n「水を差す」は、うまくいっていることに、じゃまをすることです。\n【書き方】漢字で「水」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k085",
+    "kanji": "体の部分",
+    "idiom": "腕が上がる",
+    "question": "毎日練習したので、料理の（　）が上がった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "腕"
+      },
+      {
+        "label": "イ",
+        "word": "耳"
+      },
+      {
+        "label": "ウ",
+        "word": "目"
+      },
+      {
+        "label": "エ",
+        "word": "鼻"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「腕」。\n「腕が上がる」は、うでまえ（技術）が上手になることです。\n「毎日練習したので」が手がかりです。\n【書き方】「腕（うで）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k086",
+    "kanji": "動物・生き物",
+    "idiom": "とびが鷹を生む",
+    "question": "ふつうの両親から、天才ピアニストが生まれた。（　）が鷹を生むとはこのことだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "からす"
+      },
+      {
+        "label": "イ",
+        "word": "すずめ"
+      },
+      {
+        "label": "ウ",
+        "word": "はと"
+      },
+      {
+        "label": "エ",
+        "word": "とび"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「とび」。\n「とび（とんび）が鷹（たか）を生む」は、ふつうの親から、すぐれた子どもが生まれることです。\n【書き方】ひらがなで「とび」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k087",
+    "kanji": "自然・もの",
+    "idiom": "木で鼻をくくる",
+    "question": "道をたずねても、店員は（　）で鼻をくくったような返事しかしなかった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "木"
+      },
+      {
+        "label": "イ",
+        "word": "竹"
+      },
+      {
+        "label": "ウ",
+        "word": "石"
+      },
+      {
+        "label": "エ",
+        "word": "紙"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「木」。\n「木で鼻をくくる」は、とても冷たく、そっけない態度をとることです。\n【書き方】漢字で「木」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k088",
+    "kanji": "体の部分",
+    "idiom": "息をのむ",
+    "question": "山頂から見た景色の美しさに、思わず（　）をのんだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "息"
+      },
+      {
+        "label": "イ",
+        "word": "目"
+      },
+      {
+        "label": "ウ",
+        "word": "耳"
+      },
+      {
+        "label": "エ",
+        "word": "舌"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「息」。\n「息をのむ」は、おどろいたり感動したりして、一瞬息を止めることです。\n「美しさに、思わず」が手がかりです。\n【書き方】漢字で「息」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k089",
+    "kanji": "動物・生き物",
+    "idiom": "犬の遠ぼえ",
+    "question": "試合に負けてから相手の悪口を言っても、（　）の遠ぼえだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "猫"
+      },
+      {
+        "label": "イ",
+        "word": "鳥"
+      },
+      {
+        "label": "ウ",
+        "word": "牛"
+      },
+      {
+        "label": "エ",
+        "word": "犬"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「犬」。\n「犬の遠ぼえ」は、弱い者が、陰でいばったり悪口を言ったりすることです。\n【書き方】漢字で「犬」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k090",
+    "kanji": "自然・もの",
+    "idiom": "雨後のたけのこ",
+    "question": "駅前に、新しいパン屋が雨後の（　）のように次々とできた。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "きのこ"
+      },
+      {
+        "label": "イ",
+        "word": "たけのこ"
+      },
+      {
+        "label": "ウ",
+        "word": "つくし"
+      },
+      {
+        "label": "エ",
+        "word": "わらび"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「たけのこ」。\n「雨後（うご）のたけのこ」は、同じようなものが次々に出てくることです。雨のあと、たけのこが次々に生えることからできた言葉です。\n【書き方】ひらがなで「たけのこ」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k091",
+    "kanji": "体の部分",
+    "idiom": "目がない",
+    "question": "弟は、あまいおかしに（　）がない。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "口"
+      },
+      {
+        "label": "イ",
+        "word": "鼻"
+      },
+      {
+        "label": "ウ",
+        "word": "目"
+      },
+      {
+        "label": "エ",
+        "word": "耳"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「目」。\n「目がない」は、それが大好きで、夢中になることです。\nもう一つ「ものを見分ける力がない」という意味もありますが、この文は「大好き」の意味です。\n【書き方】漢字で「目」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k092",
+    "kanji": "自然・もの",
+    "idiom": "笑う門には福来たる",
+    "question": "いつも明るい家族だから、いいことがたくさんある。笑う（　）には福来たるだ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "家"
+      },
+      {
+        "label": "イ",
+        "word": "門"
+      },
+      {
+        "label": "ウ",
+        "word": "人"
+      },
+      {
+        "label": "エ",
+        "word": "庭"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「門」。\n「笑う門（かど）には福来たる」は、いつも笑っている家には、自然と幸せがやってくることです。\n【書き方】漢字で「門」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k093",
+    "kanji": "体の部分",
+    "idiom": "口車に乗る",
+    "question": "友だちの（　）車に乗せられて、いらないおもちゃを買ってしまった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "目"
+      },
+      {
+        "label": "イ",
+        "word": "耳"
+      },
+      {
+        "label": "ウ",
+        "word": "舌"
+      },
+      {
+        "label": "エ",
+        "word": "口"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「口」。\n「口車に乗る（乗せられる）」は、うまい話にだまされることです。\n【書き方】漢字で「口」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k094",
+    "kanji": "自然・もの",
+    "idiom": "後の祭り",
+    "question": "試合が終わってから作戦に気づいても、後の（　）だ。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "花"
+      },
+      {
+        "label": "イ",
+        "word": "月"
+      },
+      {
+        "label": "ウ",
+        "word": "祭り"
+      },
+      {
+        "label": "エ",
+        "word": "夢"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「祭り」。\n「後の祭り」は、時期がすぎてしまって、もう間に合わないことです。\n【書き方】漢字と送りがなで「祭り」と書きます。\n【出題】富士見2024年度の大問四（ことわざの（　）に入る言葉を4つから選ぶ）と同じ形です。開智も解説スライドで「慣用句・ことわざ」を範囲に挙げています。"
+  },
+  {
+    "id": "k095",
+    "kanji": "体の部分",
+    "idiom": "手に負えない",
+    "question": "いたずらがひどくて、弟はもう母の（　）に負えない。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "目"
+      },
+      {
+        "label": "イ",
+        "word": "手"
+      },
+      {
+        "label": "ウ",
+        "word": "口"
+      },
+      {
+        "label": "エ",
+        "word": "足"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「手」。\n「手に負えない」は、自分の力ではどうすることもできないことです。\n【書き方】漢字で「手」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k096",
+    "kanji": "体の部分",
+    "idiom": "頭が固い",
+    "question": "祖父は（　）が固く、新しいやり方をなかなか認めない。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "目"
+      },
+      {
+        "label": "イ",
+        "word": "頭"
+      },
+      {
+        "label": "ウ",
+        "word": "耳"
+      },
+      {
+        "label": "エ",
+        "word": "鼻"
+      }
+    ],
+    "answer": "イ",
+    "explanation": "正解はイ「頭」。\n「頭が固い」は、考え方が変えられず、ゆうずうがきかないことです。\n「口が固い」（ひみつを守る）は別の意味なので、選択肢に入れていません。\n【書き方】漢字で「頭」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k097",
+    "kanji": "体の部分",
+    "idiom": "胸をはる",
+    "question": "自分の作品に自信をもって、（　）をはって発表した。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "胸"
+      },
+      {
+        "label": "イ",
+        "word": "目"
+      },
+      {
+        "label": "ウ",
+        "word": "耳"
+      },
+      {
+        "label": "エ",
+        "word": "鼻"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「胸」。\n「胸をはる」は、自信をもって、堂々とすることです。\n【書き方】漢字で「胸」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k098",
+    "kanji": "体の部分",
+    "idiom": "肩の荷が下りる",
+    "question": "発表会が無事に終わって、ようやく（　）の荷が下りた。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "腰"
+      },
+      {
+        "label": "イ",
+        "word": "背"
+      },
+      {
+        "label": "ウ",
+        "word": "肩"
+      },
+      {
+        "label": "エ",
+        "word": "手"
+      }
+    ],
+    "answer": "ウ",
+    "explanation": "正解はウ「肩」。\n「肩の荷が下りる」は、責任や心配ごとがなくなって、ほっとすることです。\n【書き方】「肩（かた）」は小学校では習わない漢字なので、ひらがなで書いてよいです。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k099",
+    "kanji": "体の部分",
+    "idiom": "鼻につく",
+    "question": "あの人のじまん話は、聞いているうちに（　）につくようになった。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "鼻"
+      },
+      {
+        "label": "イ",
+        "word": "首"
+      },
+      {
+        "label": "ウ",
+        "word": "腰"
+      },
+      {
+        "label": "エ",
+        "word": "背"
+      }
+    ],
+    "answer": "ア",
+    "explanation": "正解はア「鼻」。\n「鼻につく」は、何度も見聞きして、いやな感じがすることです。\n「目につく」「耳につく」「手につく」は別の意味の慣用句になるので、選択肢に入れていません。\n【書き方】漢字で「鼻」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  },
+  {
+    "id": "k100",
+    "kanji": "体の部分",
+    "idiom": "背に腹はかえられない",
+    "question": "高いけれど、ほかに方法がない。（　）に腹はかえられない。<br><span style=\"font-size:13px;color:#C62828;font-weight:700;\">※答えが小学校で習う漢字のときは、漢字で書きなさい（数字は漢数字）。</span>",
+    "choices": [
+      {
+        "label": "ア",
+        "word": "胸"
+      },
+      {
+        "label": "イ",
+        "word": "顔"
+      },
+      {
+        "label": "ウ",
+        "word": "手"
+      },
+      {
+        "label": "エ",
+        "word": "背"
+      }
+    ],
+    "answer": "エ",
+    "explanation": "正解はエ「背」。\n「背に腹はかえられない」は、大切なことのためには、ほかのことをぎせいにしてもしかたがないことです。\n【書き方】漢字で「背」と書きます。\n【出題】気持ちを表す体の慣用句は、富士見の大問四にも、開智の長文の空欄（2026年度「肩をすくめる」「口をすぼめる」）にも出る形です。"
+  }
+];
+
+// ============================================================
+// ストック管理（Google Drive と同期）
+// ============================================================
+let stockedIds = new Set();
+
+function setSyncStatus(msg, type) {
+  const el = document.getElementById('syncStatus');
+  el.textContent = msg;
+  el.className = 'sync-status' + (type ? ' ' + type : '');
+}
+
+async function loadStock() {
+  try {
+    setSyncStatus('ストックを読み込み中…');
+    const res = await fetch(GAS_URL + '&action=load');
+    const text = await res.text();
+    const arr = JSON.parse(text);
+    stockedIds = new Set(arr);
+    setSyncStatus('✓ ストックを読み込みました', 'ok');
+    document.getElementById('stockCount').textContent = stockedIds.size;
+    setTimeout(() => setSyncStatus(''), 2000);
+  } catch(e) {
+    setSyncStatus('ストックの読み込みに失敗しました（オフライン？）', 'err');
+    stockedIds = new Set();
+  }
+}
+
+async function saveStock() {
+  document.getElementById('stockCount').textContent = stockedIds.size;
+  try {
+    const data = JSON.stringify([...stockedIds]);
+    await fetch(GAS_URL + '&action=save&data=' + encodeURIComponent(data));
+    setSyncStatus('✓ ストックを保存しました', 'ok');
+    setTimeout(() => setSyncStatus(''), 2000);
+  } catch(e) {
+    setSyncStatus('保存に失敗しました（オフライン？）', 'err');
+  }
+}
+
+// ============================================================
+// 通常モードの続きの位置（GASに保存。だめならブラウザにも保存）
+// 保存するのは10問目が終わって結果を出すときだけ
+// ============================================================
+let nextPos = 0;
+
+function validPos(n) {
+  return Number.isInteger(n) && n >= 0 && n < ALL_QUESTIONS.length;
+}
+
+function readLocalPos() {
+  try {
+    const n = parseInt(localStorage.getItem(POS_LOCAL), 10);
+    return validPos(n) ? n : null;
+  } catch(e) { return null; }
+}
+
+async function loadPos() {
+  try {
+    const res = await fetch(POS_URL + '&action=load');
+    const arr = JSON.parse(await res.text());
+    if (Array.isArray(arr) && validPos(arr[0])) { nextPos = arr[0]; return; }
+  } catch(e) {}
+  const local = readLocalPos();
+  nextPos = local === null ? 0 : local;
+}
+
+async function savePos() {
+  try { localStorage.setItem(POS_LOCAL, String(nextPos)); } catch(e) {}
+  try {
+    await fetch(POS_URL + '&action=save&data=' + encodeURIComponent(JSON.stringify([nextPos])));
+  } catch(e) {
+    setSyncStatus('続きの位置はこのブラウザにだけ保存しました', 'err');
+  }
+}
+
+// ============================================================
+// クイズ本体
+// ============================================================
+const NORMAL_COUNT = 10;  // 通常モード
+const RANDOM_COUNT = 10;  // ランダムモード
+const REVIEW_COUNT = 5;   // 復習モード
+let normalStart = 0;
+let posAdvanced = false;  // 結果画面を開き直しても二重に進めないため
+let mode = 'home';
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function render(html) { document.getElementById('root').innerHTML = html; }
+
+function goHome() { mode = 'home'; renderHome(); }
+
+function rangeText(start) {
+  const end = Math.min(start + NORMAL_COUNT, ALL_QUESTIONS.length) - 1;
+  return `${ALL_QUESTIONS[start].id}〜${ALL_QUESTIONS[end].id}`;
+}
+
+function renderHome() {
+  const stockCount = stockedIds.size;
+  const disabledClass = stockCount === 0 ? 'disabled' : '';
+  const disabledAttr  = stockCount === 0 ? '' : 'onclick="startReview()"';
+  render(`
+    <div class="mode-screen">
+      <div class="mode-label">モードをえらぶ</div>
+      <div class="mode-card" onclick="startNormal()">
+        <div class="mode-icon normal">📖</div>
+        <div class="mode-info">
+          <div class="mode-name">通常モード</div>
+          <div class="mode-desc">1番から順番に10問ずつ出題します<br>次は ${rangeText(nextPos)}</div>
+        </div>
+      </div>
+      <div class="mode-card" onclick="startRandom()">
+        <div class="mode-icon normal">🎲</div>
+        <div class="mode-info">
+          <div class="mode-name">ランダムモード</div>
+          <div class="mode-desc">全問題からランダムに10問出題します</div>
+        </div>
+      </div>
+      <div class="mode-card ${disabledClass}" ${disabledAttr}>
+        <div class="mode-icon review">📌</div>
+        <div class="mode-info">
+          <div class="mode-name">復習モード</div>
+          <div class="mode-desc">ストックした問題（${stockCount}問）を練習します</div>
+        </div>
+      </div>
+      ${stockCount === 0 ? '<p class="empty-hint">間違えた問題や「もう一度やりたい」問題がここに集まります</p>' : ''}
+    </div>
+  `);
+}
+
+function startNormal() {
+  mode = 'normal';
+  if (!validPos(nextPos)) nextPos = 0;
+  normalStart = nextPos;
+  posAdvanced = false;
+  questions = ALL_QUESTIONS.slice(normalStart, normalStart + NORMAL_COUNT);
+  current = 0; score = 0; answered = false;
+  renderQuestion();
+}
+
+function startRandom() {
+  mode = 'random';
+  questions = shuffle(ALL_QUESTIONS).slice(0, RANDOM_COUNT);
+  current = 0; score = 0; answered = false;
+  renderQuestion();
+}
+
+function startReview() {
+  mode = 'review';
+  const stockedQs = ALL_QUESTIONS.filter(q => stockedIds.has(q.id));
+  questions = shuffle(stockedQs).slice(0, Math.min(REVIEW_COUNT, stockedQs.length));
+  current = 0; score = 0; answered = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  const pct = Math.round((current / questions.length) * 100);
+  const modeLabel = mode === 'review' ? '復習モード'
+    : mode === 'random' ? 'ランダムモード'
+    : `通常モード（${rangeText(normalStart)}）`;
+  const fillClass = mode === 'review' ? 'review' : '';
+  const choicesHtml = q.choices.map(c =>
+    `<button class="choice-btn" onclick="selectAnswer('${c.label}')">
+      <span class="choice-mark">${c.label}</span>
+      <span>${c.word}</span>
+    </button>`
+  ).join('');
+  render(`
+    <div class="progress-wrap">
+      <div class="progress-row">
+        <span class="progress-mode">${modeLabel}</span>
+        <span class="progress-count">${current+1} / ${questions.length}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${fillClass}" style="width:${pct}%"></div></div>
+    </div>
+    <div class="question-card">
+      <span class="kanji-pill">（　）に入る言葉｜${q.kanji}</span>
+      <p class="question-text">${q.question}</p>
+    </div>
+    <div class="choices">${choicesHtml}</div>
+    <div id="result"></div>
+  `);
+}
+
+function selectAnswer(label) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const isCorrect = label === q.answer;
+  if (isCorrect) score++;
+
+  document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.disabled = true;
+    const bl = btn.querySelector('.choice-mark').textContent;
+    if (bl === q.answer) btn.classList.add(isCorrect && bl === label ? 'correct' : 'reveal');
+    if (bl === label && !isCorrect) btn.classList.add('wrong');
+  });
+
+  if (!isCorrect) { stockedIds.add(q.id); saveStock(); }
+
+  const isStocked = stockedIds.has(q.id);
+  const isLast = current === questions.length - 1;
+  const boxClass = isCorrect ? 'correct-box' : 'wrong-box';
+  const titleText = isCorrect ? '✓ 正解！' : `✗ まちがい　正解は「${q.answer}」`;
+  const exp = q.explanation.replace(/\n/g, '<br>');
+
+  const stockBtn = isStocked
+    ? `<button class="btn-unstock" onclick="toggleStock('${q.id}', false)">📌 ストックから外す</button>`
+    : `<button class="btn-stock"   onclick="toggleStock('${q.id}', true)">📌 もう一度やりたい（ストックに追加）</button>`;
+
+  document.getElementById('result').innerHTML = `
+    <div class="result-box ${boxClass}">
+      <div class="result-title">${titleText}</div>
+      ${exp}
+    </div>
+    <div class="action-row">
+      ${stockBtn}
+      <button class="btn-primary" onclick="${isLast ? 'showScore()' : 'nextQuestion()'}">${isLast ? '結果を見る' : `次の問題へ　(${current+2}/${questions.length})`}</button>
+    </div>
+  `;
+}
+
+function toggleStock(id, add) {
+  if (add) stockedIds.add(id); else stockedIds.delete(id);
+  saveStock();
+  const btn = document.querySelector('.btn-stock, .btn-unstock');
+  if (!btn) return;
+  if (add) {
+    btn.className = 'btn-unstock';
+    btn.textContent = '📌 ストックから外す';
+    btn.setAttribute('onclick', `toggleStock('${id}', false)`);
+  } else {
+    btn.className = 'btn-stock';
+    btn.textContent = '📌 もう一度やりたい（ストックに追加）';
+    btn.setAttribute('onclick', `toggleStock('${id}', true)`);
+  }
+}
+
+function nextQuestion() { current++; renderQuestion(); }
+
+function showScore() {
+  recordDone();
+  if (mode === 'normal' && !posAdvanced) {
+    posAdvanced = true;
+    nextPos = normalStart + questions.length;
+    if (nextPos >= ALL_QUESTIONS.length) nextPos = 0;  // 最後まで行ったら1番にもどる
+    savePos();
+  }
+  const pct = Math.round(score / questions.length * 100);
+  const msg = pct===100 ? 'かんぺき！全問正解！'
+    : pct>=80 ? 'すごい！よくできました！'
+    : pct>=60 ? 'がんばりました！あと少し！'
+    : 'また練習しよう！きっとできるよ！';
+
+  const stockedQs = ALL_QUESTIONS.filter(q => stockedIds.has(q.id));
+  const stockListHtml = stockedQs.length === 0
+    ? '<div class="empty-stock">ストックはありません</div>'
+    : stockedQs.map(q => `
+        <div class="stock-list-item">
+          <span class="stock-item-kanji">${q.idiom}</span>
+          <span class="stock-item-words">${q.choices.map(c=>c.word).join('・')}</span>
+          <button class="btn-remove-stock" onclick="removeFromStock('${q.id}')">外す</button>
+        </div>`).join('');
+
+  render(`
+    <div class="score-screen">
+      <div class="score-number">${score}</div>
+      <div class="score-denom">/ ${questions.length}問正解</div>
+      <div class="score-msg">${msg}</div>
+      <div class="action-row">
+        ${stockedIds.size > 0 ? `<button class="btn-primary" onclick="startReview()">📌 ストックした問題を復習する（${stockedIds.size}問）</button>` : ''}
+        ${mode === 'normal' ? `<button class="btn-primary" onclick="startNormal()">続けてもう10問やる（${rangeText(nextPos)}）</button>` : ''}
+        ${mode === 'random' ? `<button class="btn-secondary" onclick="startRandom()">ランダムでもう10問やる</button>` : ''}
+        <button class="btn-secondary" onclick="goHome()">トップにもどる</button>
+      </div>
+    </div>
+    <div>
+      <div class="score-sub-title">📌 ストック中の問題</div>
+      ${stockListHtml}
+    </div>
+  `);
+}
+
+function removeFromStock(id) {
+  stockedIds.delete(id);
+  saveStock();
+  showScore();
+}
+
+// 起動時にストックを読み込む
+render('<div class="loading-screen"><div class="spinner"></div><br>読み込み中…</div>');
+Promise.all([loadStock(), loadPos()]).then(() => renderHome());
+</script>
+<script>
+// ============================================================
+// やった記録（1セットを最後まで解いて結果が出たときに、その日の日付を残す）
+// ホーム（index.html）が、この記録を読んで「前回いつやったか」を表示する
+// 最新の3日分だけを残す。同じ日は1回だけ。GASがだめでもブラウザに残す
+// ============================================================
+const DONE_LOG_KEY = 'kanyouku_log';
+const DONE_GAS = 'https://script.google.com/macros/s/AKfycby57apuF3WgTYIZqupha2vUhpXvJJhJhQL2zMUbwiBBiLAf6xKVM6ZVbNhfRE_ZMrR3/exec';
+function doneToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function doneClean(a) {
+  return Array.isArray(a) ? a.filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) : [];
+}
+function doneMerge(a, b) {
+  return [...new Set([...a, ...b])].sort().reverse().slice(0, 3);
+}
+function doneReadLocal() {
+  try { return doneClean(JSON.parse(localStorage.getItem(DONE_LOG_KEY) || '[]')); } catch(e) { return []; }
+}
+function doneWriteLocal(log) {
+  try { localStorage.setItem(DONE_LOG_KEY, JSON.stringify(log)); } catch(e) {}
+}
+let doneSavedDay = null;  // 同じページで何度も保存しないため
+async function recordDone() {
+  const t = doneToday();
+  if (doneSavedDay === t) return;
+  doneSavedDay = t;
+  let log = doneMerge(doneReadLocal(), [t]);
+  doneWriteLocal(log);
+  try {
+    const res = await fetch(DONE_GAS + '?key=' + DONE_LOG_KEY + '&action=load');
+    log = doneMerge(log, doneClean(JSON.parse(await res.text())));
+    doneWriteLocal(log);
+    await fetch(DONE_GAS + '?key=' + DONE_LOG_KEY + '&action=save&data=' + encodeURIComponent(JSON.stringify(log)));
+  } catch(e) {}
+}
+</script>
+</body>
+</html>

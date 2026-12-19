@@ -175,6 +175,9 @@ body {
 </style>
 </head>
 <body>
+<!-- ホームへもどるボタン（全クイズ共通） -->
+<div style="max-width:720px;margin:0 auto 8px;padding:0 2px;"><a href="./index.html" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;background:#fff;border:1.5px solid #D8D6D0;border-radius:22px;color:#1a1a1a;text-decoration:none;font-size:15px;font-weight:700;font-family:'Hiragino Kaku Gothic ProN','Hiragino Sans','Meiryo',sans-serif;">🏠 ホームへ</a></div>
+
 <div class="container">
   <div class="app-header">
     <span class="app-title">漢字の意味ちがいクイズ</span>
@@ -2888,6 +2891,7 @@ function toggleStock(id, add) {
 function nextQuestion() { current++; renderQuestion(); }
 
 function showScore() {
+  recordDone();
   const pct = Math.round(score / questions.length * 100);
   const msg = pct===100 ? 'かんぺき！全問正解！'
     : pct>=80 ? 'すごい！よくできました！'
@@ -2931,6 +2935,45 @@ function removeFromStock(id) {
 // 起動時にストックを読み込む
 render('<div class="loading-screen"><div class="spinner"></div><br>読み込み中…</div>');
 loadStock().then(() => renderHome());
+</script>
+<script>
+// ============================================================
+// やった記録（1セットを最後まで解いて結果が出たときに、その日の日付を残す）
+// ホーム（index.html）が、この記録を読んで「前回いつやったか」を表示する
+// 最新の3日分だけを残す。同じ日は1回だけ。GASがだめでもブラウザに残す
+// ============================================================
+const DONE_LOG_KEY = 'kanji_quiz_log';
+const DONE_GAS = 'https://script.google.com/macros/s/AKfycby57apuF3WgTYIZqupha2vUhpXvJJhJhQL2zMUbwiBBiLAf6xKVM6ZVbNhfRE_ZMrR3/exec';
+function doneToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function doneClean(a) {
+  return Array.isArray(a) ? a.filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) : [];
+}
+function doneMerge(a, b) {
+  return [...new Set([...a, ...b])].sort().reverse().slice(0, 3);
+}
+function doneReadLocal() {
+  try { return doneClean(JSON.parse(localStorage.getItem(DONE_LOG_KEY) || '[]')); } catch(e) { return []; }
+}
+function doneWriteLocal(log) {
+  try { localStorage.setItem(DONE_LOG_KEY, JSON.stringify(log)); } catch(e) {}
+}
+let doneSavedDay = null;  // 同じページで何度も保存しないため
+async function recordDone() {
+  const t = doneToday();
+  if (doneSavedDay === t) return;
+  doneSavedDay = t;
+  let log = doneMerge(doneReadLocal(), [t]);
+  doneWriteLocal(log);
+  try {
+    const res = await fetch(DONE_GAS + '?key=' + DONE_LOG_KEY + '&action=load');
+    log = doneMerge(log, doneClean(JSON.parse(await res.text())));
+    doneWriteLocal(log);
+    await fetch(DONE_GAS + '?key=' + DONE_LOG_KEY + '&action=save&data=' + encodeURIComponent(JSON.stringify(log)));
+  } catch(e) {}
+}
 </script>
 </body>
 </html>
