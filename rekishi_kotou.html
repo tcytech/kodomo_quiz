@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>歴史 口頭練習</title>
-<meta name="claude:search" content="中学受験の歴史を一問一答する練習アプリ。おうちの人がスマホで問題を読んで出す形と、子どもがiPadで自分で読んで答える形の両方ができ、どちらで答えても同じ記録に入る。まちがえた問題は次の日にもう一度出て、時代ごとの得意・苦手がわかる。クリーム色の大きな文字の画面。">
+<meta name="claude:search" content="中学受験の歴史を一問一答する練習アプリ。おうちの人がスマホで問題を読んで出す形と、子どもがiPadで自分で読んで答える形の両方ができ、どちらで答えても同じ記録に入る。まちがえた問題は次の日にもう一度出て、時代ごとの得意・苦手や、まちがえた回数がわかる。クリーム色の大きな文字の画面。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <style>
@@ -43,7 +43,7 @@ rt{font-size:.48em;font-weight:400}.nofuri rt{display:none}
   <div class="today"><div><p id="tLabel"></p><p><b id="tNum"></b> <span id="tUnit"></span></p><p class="note" id="tNote"></p></div>
     <div class="two2"><button id="goP">おうちの人が読んで出す<small>答えも見えます。〇か×をおします</small></button><button id="goC">自分で読んで答える<small>声に出して答えてから、答えを見ます</small></button><button id="more" hidden>もう10問ふやす</button></div></div>
   <p id="sync" class="sub" role="status"></p>
-  <div><h2>にがてだけ練習する</h2><p class="sub" id="wNote"></p><div class="row" style="margin-top:10px"><button id="weakP">読んで出す</button><button id="weakC">自分で答える</button></div></div>
+  <div><h2>まちがえた問題を練習する</h2><div class="row" id="wk" style="margin:6px 0 4px;gap:6px 22px"><label><input type="radio" name="wk" value="0" checked> いまのにがて <b></b></label><label><input type="radio" name="wk" value="1"> 1回でもまちがえた <b></b></label><label><input type="radio" name="wk" value="2"> 2回以上まちがえた <b></b></label></div><p class="sub" id="wNote"></p><div class="row" style="margin-top:10px"><button id="weakP">読んで出す</button><button id="weakC">自分で答える</button></div></div>
   <div><h2>時代をえらんで練習する</h2><div class="row" style="margin:6px 0 10px" id="how"><label><input type="radio" name="how" value="p" checked> 読んで出す</label><label><input type="radio" name="how" value="c"> 自分で答える</label></div><div class="pick" id="pick"></div></div>
 </section>
 
@@ -88,8 +88,9 @@ textarea{width:100%;border:2px solid var(--main);border-radius:12px;padding:12px
 <section id="rep" hidden>
   <div class="row" style="justify-content:space-between"><h1>きろく</h1><button class="back">もどる</button></div>
   <div><div class="tiles" id="tiles"></div><p id="p3" style="margin-top:10px"></p></div>
-  <div><h2>時代ごとのおぼえぐあい</h2><p class="key" id="key"></p><div id="eraRows" style="margin-top:8px"></div><p class="sub">右の数字は、答えの正解率と「何時代？」の正解率です。</p></div>
+  <div><h2>時代ごとのおぼえぐあい</h2><p class="key" id="key"></p><div id="eraRows" style="margin-top:8px"></div><p class="sub">右の数字は、答えの正解率と「それは何時代？」の正解率です。その日のうちにやり直した分は、どの数字にも入りません。</p></div>
   <div><h2>問題の種類ごとの正解率</h2><div id="typeRows"></div></div>
+  <div><h2>まちがえた回数が多い順</h2><div class="list" id="wrongL" style="margin-top:10px"></div></div>
   <div class="two"><div><h2>にがてな問題</h2><div class="list" id="weakL"></div></div><div><h2>得意な問題</h2><div class="list" id="goodL"></div></div></div>
   <div class="two"><div><h2>日ごとの記録</h2><div class="list" id="days"></div></div><div><h2>取りちがえた時代</h2><div class="list" id="mixE"></div></div></div>
   <div class="row"><button class="go" id="copyRep">記録を文章でコピー</button><span class="sub" id="copyMsg">Claudeにはりつけると、苦手の分析を頼めます。</span></div>
@@ -97,9 +98,10 @@ textarea{width:100%;border:2px solid var(--main);border-radius:12px;padding:12px
 
 <section id="set" hidden>
   <div class="row" style="justify-content:space-between"><h1>せってい</h1><button class="back">もどる</button></div>
-  <p class="sub">問題数、範囲、「何時代？」は、つないだ端末すべてで同じになります。</p>
-  <label class="f"><span>1日の問題数</span><select id="s_n"><option value="10">10問</option><option value="20">20問</option><option value="26">26問</option><option value="40">40問</option><option value="60">60問</option></select></label>
-  <label class="f"><span>出す範囲<br><span class="sub">どれも、くり返し出た内容から先に出ます。</span></span><select id="s_scope"><option value="2">全部</option><option value="1">3校に出た内容だけ</option><option value="0">くり返し出た内容だけ</option></select></label>
+  <p class="sub">問題数、範囲、「それは何時代？」は、つないだ端末すべてで同じになります。</p>
+  <label class="f"><span>1日の新しい問題<br><span class="sub">復習の問題は、これとは別に出ます。</span></span><select id="s_nw"><option value="0">0問（復習だけ）</option><option value="3">3問</option><option value="4">4問</option><option value="5">5問</option><option value="8">8問</option><option value="10">10問</option><option value="15">15問</option><option value="20">20問</option><option value="30">30問</option></select></label>
+  <label class="f"><span>新しく出す範囲<br><span class="sub">どれも、大事なものから先に出ます。</span></span><select id="s_rg"><option value="0">くり返し出た内容だけ</option><option value="1">3校に出た内容まで</option><option value="2">全部</option></select></label>
+  <p class="sub">1回目で正解した問題は、10日後と20日後に出ます。まちがえた問題は、次の日から何度も出ます。その日のうちにやり直した分は、〇も×も記録に入りません。</p>
   <label class="f"><span>「それは何時代？」も聞く</span><select id="s_era"><option value="1">聞く</option><option value="0">聞かない</option></select></label>
   <label class="f"><span>ふりがな（この端末だけ）</span><select id="s_furi"><option value="1">つける</option><option value="0">つけない</option></select></label>
   <div id="gasBox"><h2>2台をつなぐ</h2><p class="sub">Googleスプレッドシートに記録をためます。最初の1回だけ、次の準備がいります。</p>
@@ -120,7 +122,7 @@ const DATA=[
 ["縄文","暮","{青森|あおもり}{県|けん}にある、{大|おお}きな{集落|しゅうらく}のあとは？","三内丸山遺跡","さんないまるやまいせき",0,0],
 ["縄文/弥生","暮","{地面|じめん}をほり{下|さ}げて、{屋根|やね}をかけた{家|いえ}を{何|なん}という？","たて穴住居","たてあなじゅうきょ",1,0,"「{竪穴式住居|たてあなしきじゅうきょ}」でも{正解|せいかい}"],
 ["縄文/旧石器","暮","{矢|や}じりなどに{使|つか}われた、{長野|ながの}{県|けん}の{和田峠|わだとうげ}などでとれる{黒|くろ}い{石|いし}は？","黒曜石","こくようせき",2,0],
-["弥生","暮","{米|こめ}をたくわえた、ゆかの{高|たか}い{建物|たてもの}は？","高床倉庫","たかゆかそうこ",1,0,"「{高床式倉庫|たかゆかしきそうこ}」でも{正解|せいかい}"],
+["弥生","暮","{米|こめ}をたくわえた、ゆかの{高|たか}い{建物|たてもの}は？","高床倉庫","たかゆかそうこ",0,0,"「{高床式倉庫|たかゆかしきそうこ}」でも{正解|せいかい}"],
 ["弥生","暮","{稲|いね}の{穂|ほ}をつみ{取|と}るのに{使|つか}った{石|いし}の{道具|どうぐ}は？","石包丁","いしぼうちょう",2,0],
 ["弥生","暮","{祭|まつ}りに{使|つか}われたとされる、つりがね{形|がた}の{青銅器|せいどうき}は？","銅鐸","どうたく",1,0],
 ["弥生","暮","{佐賀|さが}{県|けん}にある、ほりやさくで{囲|かこ}まれた{大|おお}きな{集落|しゅうらく}のあとは？","吉野ヶ里遺跡","よしのがりいせき",1,0],
@@ -328,8 +330,8 @@ const DATA=[
 ["明治","事","1904{年|ねん}に{始|はじ}まった、ロシアとの{戦争|せんそう}は？","日露戦争","にちろせんそう",0,0],
 ["明治","外","{日露|にちろ}{戦争|せんそう}の{講和|こうわ}{条約|じょうやく}は？","ポーツマス条約","ぽーつますじょうやく",0,0],
 ["明治","人","{君|きみ}{死|し}にたまふことなかれ、という{詩|し}を{発表|はっぴょう}した{歌人|かじん}は？","与謝野晶子","よさのあきこ",0,0],
-["明治","人","1894{年|ねん}、{治外法権|ちがいほうけん}をなくすことに{成功|せいこう}した{外務|がいむ}{大臣|だいじん}は？","陸奥宗光","むつむねみつ",1,0],
-["明治","人","1911{年|ねん}、{関税自主権|かんぜいじしゅけん}を{完全|かんぜん}に{取|と}りもどした{外務|がいむ}{大臣|だいじん}は？","小村寿太郎","こむらじゅたろう",2,0],
+["明治","人","1894{年|ねん}、{治外法権|ちがいほうけん}をなくすことに{成功|せいこう}した{外務|がいむ}{大臣|だいじん}は？","陸奥宗光","むつむねみつ",0,0],
+["明治","人","1911{年|ねん}、{関税自主権|かんぜいじしゅけん}を{完全|かんぜん}に{取|と}りもどした{外務|がいむ}{大臣|だいじん}は？","小村寿太郎","こむらじゅたろう",0,0],
 ["明治","事","1910{年|ねん}、{日本|にほん}が{韓国|かんこく}を{植民|しょくみん}{地|ち}にしたことは？","韓国併合","かんこくへいごう",1,0,"「{日韓併合|にっかんへいごう}」でも{正解|せいかい}"],
 ["明治","人","{足尾銅山|あしおどうざん}の{鉱毒|こうどく}{問題|もんだい}に{取り組|とりく}んだ{政治|せいじ}{家|か}は？","田中正造","たなかしょうぞう",2,0],
 ["明治","暮","{日清|にっしん}{戦争|せんそう}の{賠償金|ばいしょうきん}などで{建|た}てられた、{福岡|ふくおか}{県|けん}の{製鉄|せいてつ}{所|しょ}は？","八幡製鉄所","やはたせいてつじょ",1,0,"「{官営八幡製鉄所|かんえいやはたせいてつじょ}」でも{正解|せいかい}"],
@@ -379,9 +381,9 @@ const DATA=[
 ["昭和戦後","外","1978{年|ねん}に、{日本|にほん}が{中国|ちゅうごく}と{結|むす}んだ{条約|じょうやく}は？","日中平和友好条約","にっちゅうへいわゆうこうじょうやく",0,0],
 ["昭和戦後","事","1973{年|ねん}、{中東|ちゅうとう}の{戦争|せんそう}がきっかけで、{石油|せきゆ}の{値段|ねだん}が{大|おお}きく{上|あ}がったできごとは？","石油危機","せきゆきき",0,0,"「オイルショック」でも{正解|せいかい}"],
 ["縄文","文","{縄|なわ}の{模様|もよう}などがついた、{厚手|あつで}の{土器|どき}は？","縄文土器","じょうもんどき",0,0],
-["弥生","暮","{大陸|たいりく}から{九州|きゅうしゅう}{北部|ほくぶ}に{伝|つた}わり、くらしを{大|おお}きく{変|か}えた{農業|のうぎょう}は？","稲作","いなさく",1,0,"「{米作|こめづく}り」でも{正解|せいかい}"],
+["弥生","暮","{大陸|たいりく}から{九州|きゅうしゅう}{北部|ほくぶ}に{伝|つた}わり、くらしを{大|おお}きく{変|か}えた{農業|のうぎょう}は？","稲作","いなさく",0,0,"「{米作|こめづく}り」でも{正解|せいかい}"],
 ["飛鳥","人","{聖徳太子|しょうとくたいし}が{助|たす}けた、{女性|じょせい}の{天皇|てんのう}は？","推古天皇","すいこてんのう",0,0],
-["飛鳥","政","{豪族|ごうぞく}の{土地|とち}と{人々|ひとびと}を、{国|くに}が{直接|ちょくせつ}{支配|しはい}する{方針|ほうしん}は？","公地公民","こうちこうみん",1,0],
+["飛鳥","政","{豪族|ごうぞく}の{土地|とち}と{人々|ひとびと}を、{国|くに}が{直接|ちょくせつ}{支配|しはい}する{方針|ほうしん}は？","公地公民","こうちこうみん",0,0],
 ["飛鳥","外","{大宝律令|たいほうりつりょう}が{手本|てほん}にした、{中国|ちゅうごく}の{王朝|おうちょう}は？","唐","とう",1,0],
 ["飛鳥","人","{皇后|こうごう}の{病気|びょうき}が{治|なお}ることを{願|ねが}って、{薬師寺|やくしじ}を{建|た}て{始|はじ}めた{天皇|てんのう}は？","天武天皇","てんむてんのう",0,0,"メモ：もとの{名|な}は{大海人皇子|おおあまのおうじ}"],
 ["飛鳥/奈良/平安","外","{唐|とう}に{送|おく}られた{使|つか}いを{何|なん}という？","遣唐使","けんとうし",0,0],
@@ -474,9 +476,11 @@ const GAS_CODE="// 口頭練習アプリ（歴史・地理・公民など）：�
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ERA=[['旧石器','#7a6652'],['縄文','#a8512f'],['弥生','#a87412'],['古墳','#6d7a1f'],['飛鳥','#2f7d4f'],['奈良','#0f7d78'],['平安','#7b4a9e'],['鎌倉','#31559c'],['室町','#1c7a9c'],['安土桃山','#b0446c'],['江戸','#3d4f8f'],['明治','#9c3f2b'],['大正','#5f6b2d'],['昭和戦前','#59606b'],['昭和戦後','#23708c'],['平成','#8a4b6e']];
+const PRI=new Set(['寛政の改革','松平定信','囲い米','享保の改革','天保の改革','米騒動','小村寿太郎','陸奥宗光','聖徳太子','十七条の憲法','冠位十二階','公地公民','稲作','高床倉庫','東海道','関東大震災']);
+const C={unit:'時代',ask:'それは何時代？',short:'時代',tiers:['くり返し出た','3校に出た'],alias:{昭和:'昭和戦後',戦国:'室町/安土桃山'},cut:/時代$/,can:()=>true,suf:e=>shown(e)+'時代',tell:E=>E.map(shown).join('・')+'時代です。'};
 const EI=Object.fromEntries(ERA.map((e,i)=>[e[0],i])),shown=e=>e.replace(/昭和戦(前|後)/,'昭和');
 const TYPE={人:'人物',政:'政治・制度',外:'外国との関係',事:'戦い・できごと',文:'文化',暮:'くらし・産業'};
-$('band').innerHTML=ERA.map(e=>`<span style="background:${e[1]}">${e[0].replace('昭和戦','昭和<br>戦').replace('安土桃山','安土<br>桃山')}</span>`).join('');
+$('band').innerHTML=ERA.map(e=>`<span style="background:${e[1]}">${e[0].replace('昭和戦','昭和<br>戦').replace('安土桃山','安土<br>桃山').replace('・','・<br>')}</span>`).join('');
 const band=e=>{$('band').className=e===undefined?'':'dim';[...$('band').children].forEach((x,i)=>x.classList.toggle('on',i===EI[e]))};
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const D0=()=>dstr(new Date),plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
@@ -487,26 +491,30 @@ if(!L.dev)L.dev=Math.random().toString(36).slice(2,8);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));canSave=true}catch(e){canSave=false}};
 const put=(k,d)=>{L.docs[k]={...d,v:Math.max(Date.now(),(L.docs[k]?.v||0)+1)};L.dirty[k]=1;keep();calc();push()};
 function merge(docs){let ch=false;for(const k in docs){const r=docs[k],l=L.docs[k];if(r&&typeof r==='object'&&(!l||r.v>l.v)){L.docs[k]=JSON.parse(JSON.stringify(r));delete L.dirty[k];ch=true}else if(l&&r&&l.v===r.v)delete L.dirty[k]}if(ch){keep();calc();changed()}return ch}
-const conf=()=>({n:40,scope:2,era:1,own:'',...(L.docs.conf||{})});
-// 前の音声版の記録があれば、引きつぐ
-try{const o=JSON.parse(localStorage.getItem('rekishi_koto_v1')||'null');if(o&&!L.old){L.old=1;if(Object.keys(o.rec||{}).length){L.docs['base_'+L.dev]={v:Date.now(),t:Date.now(),rec:o.rec,day:o.day||{}};L.dirty['base_'+L.dev]=1}if(o.own&&!L.docs.conf){L.docs.conf={...conf(),own:o.own,v:1};L.dirty.conf=1}keep()}}catch(e){}
+const conf=()=>({nw:10,rg:0,era:1,own:'',...(L.docs.conf||{})});
+// 前の音声版（歴史だけ）の記録があれば、引きつぐ
+if(SUBJ==='rekishi')try{const o=JSON.parse(localStorage.getItem('rekishi_koto_v1')||'null');if(o&&!L.old){L.old=1;if(Object.keys(o.rec||{}).length){L.docs['base_'+L.dev]={v:Date.now(),t:Date.now(),rec:o.rec,day:o.day||{}};L.dirty['base_'+L.dev]=1}if(o.own&&!L.docs.conf){L.docs.conf={...conf(),own:o.own,v:1};L.dirty.conf=1}keep()}}catch(e){}
 // ---- 問題 ----
 let Q=[],BY={};
 const ruby=s=>esc(s).replace(/\{(.+?)\|(.+?)\}/g,'<ruby>$1<rt>$2</rt></ruby>'),plain=s=>s.replace(/\{(.+?)\|.+?\}/g,'$1');
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);return(h^h>>>15)>>>0};
-function parseOwn(t){const ok=[],bad=[];t.split('\n').forEach((l,i)=>{if(!l.trim())return;const c=l.split(/\t|,|，/).map(x=>x.trim()),e0=(c[3]||'').replace(/時代$/,'');const e=EI[e0]!==undefined?e0:e0==='昭和'?'昭和戦後':e0==='戦国'?'室町/安土桃山':'';if(c.length<4||!c[0]||!c[1]||!c[2]||!e){bad.push(i+1);return}ok.push([e,'自',c[0],c[1],c[2],0,0])});return{ok,bad}}
+function parseOwn(t){const ok=[],bad=[];t.split('\n').forEach((l,i)=>{if(!l.trim())return;const c=l.split(/\t|,|，/).map(x=>x.trim()),e0=(c[3]||'').replace(C.cut,'');const e=EI[e0]!==undefined?e0:C.alias[e0]||'';if(c.length<4||!c[0]||!c[1]||!c[2]||!e){bad.push(i+1);return}ok.push([e,'自',c[0],c[1],c[2],0,0])});return{ok,bad}}
 function build(){Q=[];BY={};for(const d of[...DATA,...parseOwn(conf().own).ok]){const eras=d[0].split('/');let id=d[3];if(BY[id])id+='@'+eras[0];if(BY[id])id+='@'+plain(d[2]);
-  const q={id,eras,type:d[1],q:d[2],a:d[3],y:d[4],tier:d[5],note:d[7]||'',e0:d[6]?null:eras[0]};q.ask=!d[6]&&!eras.some(e=>(plain(d[2])+d[3]).includes(shown(e)));Q.push(q);BY[id]=q}}
+  const q={id,eras,type:d[1],q:d[2],a:d[3],y:d[4],tier:d[5],pri:PRI.has(d[3]),note:d[7]||'',e0:d[6]&&SUBJ==='rekishi'?null:eras[0]};q.ask=!d[6]&&C.can(eras)&&!eras.some(e=>(plain(d[2])+d[3]).includes(shown(e)));Q.push(q);BY[id]=q}}
 // ---- 記録を計算する。答え1回＝[時刻, 問題, 〇×, 時代〇×, 出し方, 言った時代] ----
-const NEXT=[1,3,7,14,30];let R={},P={},DAY={},MIX={},DONE=new Set,ownText;
-function apply(rec,e){const[t,id,g,er]=e,d=dstr(new Date(t)),r=rec[id]??={c:0,w:0,s:0,h:'',ec:0,ew:0};if(g){r.c++;r.s++}else{r.w++;r.s=0}r.h=(r.h+(g?1:0)).slice(-10);r.last=d;r.due=plus(d,NEXT[Math.min(r.s,4)]);if(er===1)r.ec++;if(er===0){r.ew++;r.due=plus(d,1)}}
+// 1回目から正解：10日後、そのまた10日後（＝20日後）。1度でもまちがえた問題：次の日、3日後、7日後、14日後。
+// 記録に入れるのは1日1回。その日に×だった問題のやり直しは、〇も×も入れない。その日に〇だった問題は、×になったときだけ入れる。
+const AGAIN=[1,3,7,14,30],FIRST=[10,10,10,30];let R={},P={},DAY={},MIX={},DONE=new Set,ownText;
+const isX=r=>r.h.endsWith('0'),skip=(r,d,g)=>!!r&&r.last===d&&(isX(r)||!!g);
+function apply(rec,e){const[t,id,g,er]=e,d=dstr(new Date(t));if(skip(rec[id],d,g))return false;const r=rec[id]??={c:0,w:0,s:0,h:'',ec:0,ew:0};if(g){r.c++;r.s++}else{r.w++;r.s=0}r.h=(r.h+(g?1:0)).slice(-10);r.last=d;r.due=plus(d,r.w?AGAIN[Math.min(r.s,4)]:FIRST[Math.min(r.s,3)]);if(er===1)r.ec++;if(er===0){r.ew++;r.due=plus(d,1)}return true}
 function calc(){if(ownText!==conf().own){ownText=conf().own;build()}const t0=L.docs.reset?.v||0,day=D0();R={};DAY={};MIX={};DONE=new Set;const ev=[];
   for(const k in L.docs){const d=L.docs[k];if(k.startsWith('base_')&&d.t>t0){for(const id in d.rec||{})if(!R[id]||(d.rec[id].last||'')>(R[id].last||''))R[id]={...d.rec[id]};for(const x in d.day||{}){const y=DAY[x]??={c:0,w:0,ec:0,ew:0,p:0,k:0},z=d.day[x];y.c+=z.c;y.w+=z.w;y.ec+=z.ec;y.ew+=z.ew;y.k+=z.c+z.w}}if(k.startsWith('d_'))for(const e of d.ev||[])if(e[0]>t0)ev.push(e)}
-  ev.sort((a,b)=>a[0]-b[0]);P=null;for(const e of ev){const d=dstr(new Date(e[0]));if(d>=day&&!P)P=structuredClone(R);apply(R,e);const y=DAY[d]??={c:0,w:0,ec:0,ew:0,p:0,k:0};e[2]?y.c++:y.w++;if(e[3]===1)y.ec++;if(e[3]===0)y.ew++;e[4]==='p'?y.p++:y.k++;if(e[3]===0&&e[5]&&BY[e[1]]){const m=BY[e[1]].eras[0]+'>'+e[5];MIX[m]=(MIX[m]||0)+1}if(d===day)DONE.add(e[1])}P??=structuredClone(R)}
+  ev.sort((a,b)=>a[0]-b[0]);P=null;for(const e of ev){const d=dstr(new Date(e[0]));if(d>=day&&!P)P=structuredClone(R);const ok=apply(R,e);if(d===day)DONE.add(e[1]);if(!ok)continue;const y=DAY[d]??={c:0,w:0,ec:0,ew:0,p:0,k:0};e[2]?y.c++:y.w++;if(e[3]===1)y.ec++;if(e[3]===0)y.ew++;e[4]==='p'?y.p++:y.k++;if(e[3]===0&&e[5]&&BY[e[1]]){const m=BY[e[1]].eras[0]+'>'+e[5];MIX[m]=(MIX[m]||0)+1}}P??=structuredClone(R)}
 const myKey=()=>'d_'+D0()+'_'+L.dev,mine=()=>(L.docs[myKey()]?.ev||[]).map(e=>[...e]);
 // きょうの問題。きのうまでの記録だけから決めるので、どの端末でも同じ並びになる
-function plan(){const t=D0(),c=conf(),h=q=>hash(t+q.id),inS=q=>q.tier<=c.scope,due=Q.filter(q=>P[q.id]?.due<=t).sort((a,b)=>h(a)-h(b)),fresh=Q.filter(q=>!P[q.id]&&inS(q)).sort((a,b)=>a.tier-b.tier||h(a)-h(b)),rest=Q.filter(q=>P[q.id]&&!(P[q.id].due<=t)).sort((a,b)=>P[a.id].due<P[b.id].due?-1:P[a.id].due>P[b.id].due?1:h(a)-h(b));
-  const all=[...due,...fresh,...rest].map(q=>q.id),n=c.n+(L.docs['x_'+t]?.add||0);return{ids:all.slice(0,n),due:due.length,fresh,left:all.slice(0,n).filter(i=>!DONE.has(i)),more:all.length>n}}
+// 復習（まちがえたことのある問題が先）＋新しい問題（大事なものが先）
+function plan(){const t=D0(),c=conf(),h=q=>hash(t+q.id),due=Q.filter(q=>P[q.id]?.due<=t).sort((a,b)=>!!P[b.id].w-!!P[a.id].w||h(a)-h(b)),fresh=Q.filter(q=>!P[q.id]).sort((a,b)=>a.tier-b.tier||b.pri-a.pri||h(a)-h(b)),inS=fresh.filter(q=>q.tier<=c.rg),nw=inS.slice(0,c.nw),rest=fresh.filter(q=>!nw.includes(q)),add=rest.slice(0,L.docs['x_'+t]?.add||0);
+  const ids=[...due,...nw,...add].map(q=>q.id);return{ids,due:due.length,nw:nw.length+add.length,fresh,end:!inS.some(q=>!R[q.id]),left:ids.filter(i=>!DONE.has(i)),more:rest.length>add.length}}
 // ---- 共有（Claudeのページでは db、GitHubではスプレッドシート） ----
 let db=null,link='none',busy=false,since=0;
 const state=(s,t)=>{link=s;const e=$('sync');e.className='sub '+(s==='on'?'on':s==='bad'?'bad':'');e.textContent=t||(s==='on'?'つながっています。どの端末で答えても、同じ記録に入ります。':s==='bad'?'いま、つながりません。記録はこの端末にためておき、あとで送ります。':L.gas||window.claude?.use?'つないでいます…':'この端末だけに記録しています。2台で使うには「せってい」の「2台をつなぐ」をしてください。')+(canSave?'':'（この端末には保存できない設定です）')};
@@ -524,11 +532,14 @@ async function connect(){const h=location.hash.match(/^#gas-([\w-]+)$/);if(h){tr
 addEventListener('online',()=>{pull();push()});setInterval(push,20000);
 // ---- 画面 ----
 let view='home';const show=v=>{view=v;for(const x of['home','play','done','rep','set'])$(x).hidden=x!==v;document.body.classList.toggle('nofuri',!+L.furi);if(v!=='play')band();scrollTo(0,0)};
-const weakOf=r=>r&&(r.h.endsWith('0')||(r.w>=2&&r.s<3)||r.ew>r.ec),weakList=()=>Q.filter(q=>weakOf(R[q.id])).sort((a,b)=>R[b.id].w-R[a.id].w);
-function drawHome(){const p=plan(),left=p.left.length,w=weakList().length,y=DAY[D0()],f=i=>p.fresh.filter(q=>q.tier===i&&!R[q.id]).length;
+const weakOf=r=>r&&(r.h.endsWith('0')||(r.w>=2&&r.s<3)||r.ew>r.ec),weakList=(n=0)=>Q.filter(q=>n?R[q.id]?.w>=n:weakOf(R[q.id])).sort((a,b)=>R[b.id].w-R[a.id].w);
+const wk=()=>+document.querySelector('[name=wk]:checked').value;
+function drawHome(){const p=plan(),left=p.left.length,y=DAY[D0()],f=i=>p.fresh.filter(q=>q.tier===i&&!R[q.id]).length;
   $('tLabel').textContent=!left?'きょうの分は終わりました':left<p.ids.length?'きょうの残り':'きょうの問題';$('tNum').textContent=left||(y?.c??0);$('tUnit').textContent=left?'問':'問 正解';
-  $('tNote').textContent=(y?`きょう答えたのは ${y.c+y.w}問（読んでもらって ${y.p}、自分で ${y.k}）。`:'')+`まだの問題：くり返し出た ${f(0)}、3校に出た ${f(1)}、そのほか ${f(2)}`;
-  $('goP').hidden=$('goC').hidden=!left;$('more').hidden=!!left||!p.more;$('wNote').textContent=w?`いま ${w}問 あります。`:'まちがえた問題が、ここにたまります。';$('weakP').disabled=$('weakC').disabled=!w}
+  $('tNote').textContent=(left?`きょうは、復習 ${p.due}問と、新しい問題 ${p.nw}問です。`:'')+(y?`答えたのは ${y.c+y.w}問（読んでもらって ${y.p}、自分で ${y.k}）。`:'')+(p.end?'選んだ範囲は、全部1回ずつ出ました。':'')+`まだの問題：${C.tiers[0]} ${f(0)}、${C.tiers[1]} ${f(1)}、そのほか ${f(2)}`;
+  $('goP').hidden=$('goC').hidden=!left;$('more').hidden=!!left||!p.more;
+  document.querySelectorAll('[name=wk]').forEach(x=>x.parentNode.querySelector('b').textContent=weakList(+x.value).length+'問');
+  const w=weakList(wk()).length;$('wNote').textContent=w?'その日にまちがえた問題は、やり直しても記録に入りません。次の日に、もう一度出ます。':'まちがえた問題が、ここにたまります。';$('weakP').disabled=$('weakC').disabled=!w}
 const home=()=>{S=null;show('home');drawHome()};
 function changed(){if(view==='home')drawHome();if(view==='rep')report();if(view==='play'&&S?.kind==='day'&&S.phase==='q'&&DONE.has(S.id))ask('もう1台で答えたので、次へ進みました。')}
 // ---- 練習 ----
@@ -536,49 +547,50 @@ let S=null;const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.
 const btns=a=>$('btns').replaceChildren(...a.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=f;return b}));
 function begin(kind,who,ids){S={kind,who,ids,pos:0,log:[],seg:0};show('play');ask()}
 const todo=()=>S.kind==='day'?plan().left:S.ids.slice(S.pos);
-function card(q,c){const a=$('ans');a.hidden=false;a.className=c||'';a.querySelector('.y').textContent=/[一-龥A-Z]/.test(q.a)?q.y:'';a.querySelector('.a').textContent=q.a;a.querySelector('.n').innerHTML=ruby(q.note);a.querySelector('.e').textContent=q.ask?q.eras.map(e=>shown(e)+'時代').join('、'):''}
+function card(q,c){const a=$('ans');a.hidden=false;a.className=c||'';a.querySelector('.y').textContent=/[一-龥A-Z]/.test(q.a)?q.y:'';a.querySelector('.a').textContent=q.a;a.querySelector('.a').style.fontSize=q.a.length>12?'clamp(24px,4.4vw,36px)':'';a.querySelector('.n').innerHTML=ruby(q.note);a.querySelector('.e').textContent=q.ask?q.eras.map(C.suf).join('、'):''}
 function ask(note){const T=todo();if(!T.length||S.seg>=10)return finish(!T.length);const q=BY[T[0]];S.id=q.id;S.phase='q';show('play');
-  $('q').innerHTML=ruby(q.q);$('ans').hidden=$('eras').hidden=true;$('undo').hidden=!S.log.length;const tot=S.kind==='day'?plan().ids.length:S.ids.length,dn=tot-T.length;$('cnt').textContent=`${dn+1} / ${tot}`;$('bar').firstChild.style.width=dn/tot*100+'%';
-  if(S.who==='p'){band(q.e0);card(q);$('state').textContent=note||'読んであげてください。3秒で出なければ×です。';btns([['×',()=>mark(q,0),'ng'],['〇',()=>mark(q,1),'ok']])}
-  else{band(null);$('state').textContent=note||'声に出して答えてから、おしてください。';btns([['答えを見る',()=>{S.phase='a';card(q);$('ans').querySelector('.e').textContent='';$('state').textContent='言えましたか？';btns([['言えなかった',()=>mark(q,0),'ng'],['言えた',()=>mark(q,1),'ok']])},'go']])}}
+  $('q').innerHTML=ruby(q.q);$('ans').hidden=$('eras').hidden=true;$('undo').hidden=!S.log.length;const rr=R[q.id],hi=rr?.last===D0()?(isX(rr)?'練習です。きょうの記録には入りません。':'きょう正解した問題です。〇は記録に入りません。'):'';const tot=S.kind==='day'?plan().ids.length:S.ids.length,dn=tot-T.length;$('cnt').textContent=`${dn+1} / ${tot}`;$('bar').firstChild.style.width=dn/tot*100+'%';
+  if(S.who==='p'){band(q.e0);card(q);$('state').textContent=note||hi+(q.type==='理'?'読んであげてください。下の言葉が言えたら〇です。':'読んであげてください。3秒で出なければ×です。');btns([['×',()=>mark(q,0),'ng'],['〇',()=>mark(q,1),'ok']])}
+  else{band(null);$('state').textContent=note||hi+'声に出して答えてから、おしてください。';btns([['答えを見る',()=>{S.phase='a';card(q);$('ans').querySelector('.e').textContent='';$('state').textContent='言えましたか？';btns([['言えなかった',()=>mark(q,0),'ng'],['言えた',()=>mark(q,1),'ok']])},'go']])}}
 // 1回分を書く。時代の〇×は、あとから同じ行に足す
 function write(f){const ev=mine();f(ev);put(myKey(),{ev})}
-function mark(q,g){S.phase='m';const t=Date.now();write(ev=>ev.push([t,q.id,g,null,S.who,'']));S.log.push({t,id:q.id});S.seg++;if(S.kind!=='day')S.pos++;$('undo').hidden=true;card(q,g?'ok':'ng');
+function mark(q,g){S.phase='m';const t=Date.now(),nc=skip(R[q.id],D0(),g);write(ev=>ev.push([t,q.id,g,null,S.who,'']));S.log.push({t,id:q.id,nc});S.seg++;if(S.kind!=='day')S.pos++;$('undo').hidden=true;card(q,g?'ok':'ng');
   if(!g){band(q.e0);$('state').textContent=S.who==='p'?'答えを教えて、いっしょに言ってください。あした、もう一度出ます。':'答えを声に出して言ってみよう。あした、もう一度出ます。';return btns([['つぎへ',()=>ask(),'go']])}
-  if(!q.ask||!+conf().era)return ask();
+  if(nc||!q.ask||!+conf().era)return ask();
   const era=(ok,said)=>{write(ev=>{const e=ev.find(x=>x[0]===t&&x[1]===q.id);if(e){e[3]=ok;e[5]=said||''}})};
-  if(S.who==='p'){$('state').textContent='「それは何時代？」と聞いてください。';return btns([['×',()=>{era(0);ask()},'ng'],['〇',()=>{era(1);ask()},'ok']])}
-  $('ans').querySelector('.e').textContent='';$('state').textContent='それは何時代？';btns([]);$('eras').hidden=false;
-  $('eras').replaceChildren(...ERA.filter(e=>e[0]!=='昭和戦前').map(e=>{const b=document.createElement('button');b.textContent=shown(e[0]);b.style.background=e[1];b.onclick=()=>{const ok=q.eras.some(x=>shown(x)===shown(e[0]));era(ok?1:0,ok?'':shown(e[0]));$('eras').hidden=true;card(q,ok?'ok':'ng');band(q.eras[0]);$('state').textContent=(ok?'正解。':'おしい。')+q.eras.map(shown).join('・')+'時代です。';btns([['つぎへ',()=>ask(),'go']])};return b}))}
+  if(S.who==='p'){$('state').textContent='「'+C.ask+'」と聞いてください。';return btns([['×',()=>{era(0);ask()},'ng'],['〇',()=>{era(1);ask()},'ok']])}
+  $('ans').querySelector('.e').textContent='';$('state').textContent=C.ask;btns([]);$('eras').hidden=false;
+  $('eras').replaceChildren(...ERA.filter(e=>C.can([e[0]])&&e[0]!=='昭和戦前').map(e=>{const b=document.createElement('button');b.textContent=shown(e[0]);b.style.background=e[1];b.onclick=()=>{const ok=q.eras.some(x=>shown(x)===shown(e[0]));era(ok?1:0,ok?'':shown(e[0]));$('eras').hidden=true;card(q,ok?'ok':'ng');band(q.eras[0]);$('state').textContent=(ok?'正解。':'おしい。')+C.tell(q.eras);btns([['つぎへ',()=>ask(),'go']])};return b}))}
 $('undo').onclick=()=>{const x=S.log.pop();if(!x)return;S.seg=Math.max(0,S.seg-1);if(S.kind!=='day')S.pos--;const d=mine().some(e=>e[0]===x.t);if(d)write(ev=>ev.splice(ev.findIndex(e=>e[0]===x.t),1));
   ask('ひとつ前にもどりました。')};
 function finish(end){const ev=Object.fromEntries(mine().map(e=>[e[0],e])),X=S.log.map(x=>ev[x.t]).filter(Boolean),c=X.filter(e=>e[2]).length,er=X.filter(e=>e[3]!==null);S.phase='d';show('done');
-  $('dT').textContent=end?'おつかれさまでした':'10問 おわり。ひと休みしよう';$('dC').textContent=`${c} / ${X.length}`;$('dE').textContent=er.length?`何時代？ ${er.filter(e=>e[3]).length} / ${er.length} 正解`:'';
+  $('dT').textContent=end?'おつかれさまでした':'10問 おわり。ひと休みしよう';$('dC').textContent=`${c} / ${X.length}`;$('dE').textContent=er.length?`${C.ask} ${er.filter(e=>e[3]).length} / ${er.length} 正解`:S.log.some(x=>x.nc)?`練習 ${S.log.filter(x=>x.nc).length}問は、記録に入りません`:'';
   const B=[...(end?[]:[['つぎの10問',()=>{S.seg=0;ask()},'go']]),[end?'ホームへ':'きょうはここまで',home,end?'go':'']];$('dB').replaceChildren(...B.map(([t,f,g])=>{const b=document.createElement('button');b.textContent=t;b.className=g;b.onclick=f;return b}));
-  const W=X.filter(e=>!e[2]);$('dH').textContent=W.length?'あした もう一度出る問題':'まちがいは ありません';$('dL').replaceChildren(...W.map(e=>{const q=BY[e[1]],d=document.createElement('div');d.innerHTML=`<span><b>${esc(q.a)}</b> （${esc(q.y)}）<small>${esc(plain(q.q))}</small></span>`;const b=document.createElement('button');b.textContent='〇に直す';b.onclick=()=>{write(ev=>{const x=ev.find(y=>y[0]===e[0]);if(x)x[2]=1});finish(end)};d.append(b);return d}))}
+  const nc=new Set(S.log.filter(x=>x.nc).map(x=>x.t)),W=X.filter(e=>!e[2]&&!nc.has(e[0]));$('dH').textContent=W.length?'あした もう一度出る問題':nc.size?'新しいまちがいは ありません':'まちがいは ありません';$('dL').replaceChildren(...W.map(e=>{const q=BY[e[1]],d=document.createElement('div');d.innerHTML=`<span><b>${esc(q.a)}</b> （${esc(q.y)}）<small>${esc(plain(q.q))}</small></span>`;const b=document.createElement('button');b.textContent='〇に直す';b.onclick=()=>{write(ev=>{const x=ev.find(y=>y[0]===e[0]);if(x)x[2]=1});finish(end)};d.append(b);return d}))}
 // ---- きろく ----
 const pct=(c,w)=>c+w?Math.round(c/(c+w)*100)+'%':'―',ST=[['まだ','#ebe8d2'],['にがて','#c8371e'],['もう少し','#e9b44c'],['おぼえた','#1f7a5c']],status=q=>{const r=R[q.id];return!r?0:r.h.endsWith('0')?1:r.s>=2?3:2};
 function sums(f){let c=0,w=0,ec=0,ew=0;const s=[0,0,0,0];for(const q of Q)if(f(q)){const r=R[q.id];if(r){c+=r.c;w+=r.w;ec+=r.ec;ew+=r.ew}s[status(q)]++}return{c,w,ec,ew,s,n:s[0]+s[1]+s[2]+s[3]}}
 const marks=h=>[...h].slice(-6).map(x=>x==='1'?'〇':'×').join(''),none='<div><small>まだありません。</small></div>';
 function report(){if(view!=='rep')show('rep');const T=sums(()=>true),X=sums(q=>q.tier===0);
-  $('tiles').innerHTML=[3,2,1,0].map(i=>`<div><b>${T.s[i]}</b>${ST[i][0]}</div>`).join('');$('p3').textContent=`くり返し出た内容 ${X.n}問のうち、おぼえた ${X.s[3]}問、まだ ${X.s[0]}問`;
+  $('tiles').innerHTML=[3,2,1,0].map(i=>`<div><b>${T.s[i]}</b>${ST[i][0]}</div>`).join('');$('p3').textContent=`${C.tiers[0].replace('出た','出た内容')} ${X.n}問のうち、おぼえた ${X.s[3]}問、まだ ${X.s[0]}問`;
   $('key').innerHTML=[3,2,1,0].map(i=>`<span><i style="background:${ST[i][1]}"></i>${ST[i][0]}</span>`).join('');
-  $('eraRows').innerHTML=ERA.map(e=>{const x=sums(q=>q.eras[0]===e[0]);return`<div class="er"><b>${e[0]}</b><div class="b">${[3,2,1].map(i=>x.s[i]?`<i style="width:${x.s[i]/x.n*100}%;background:${ST[i][1]}"></i>`:'').join('')}</div><span>答え ${pct(x.c,x.w)}<br>時代 ${pct(x.ec,x.ew)}</span></div>`}).join('');
+  $('eraRows').innerHTML=ERA.map(e=>{const x=sums(q=>q.eras[0]===e[0]);return`<div class="er"><b>${e[0]}</b><div class="b">${[3,2,1].map(i=>x.s[i]?`<i style="width:${x.s[i]/x.n*100}%;background:${ST[i][1]}"></i>`:'').join('')}</div><span>答え ${pct(x.c,x.w)}${C.can([e[0]])?`<br>${C.short} ${pct(x.ec,x.ew)}`:''}</span></div>`}).join('');
   $('typeRows').innerHTML=Object.entries(TYPE).map(([k,v])=>{const x=sums(q=>q.type===k);return`<div class="er"><b style="font-size:15px;line-height:1.3">${v}</b><div class="b"><i style="width:${x.c+x.w?x.c/(x.c+x.w)*100:0}%;background:var(--main)"></i></div><span>${pct(x.c,x.w)}（${x.c+x.w}回）</span></div>`}).join('');
-  const li=q=>`<div><span><b>${esc(q.a)}</b><small>${q.eras[0]}　${esc(plain(q.q))}</small></span><span>${marks(R[q.id].h)}${R[q.id].ew>R[q.id].ec?'<small>時代×</small>':''}</span></div>`;
+  const li=q=>`<div><span><b>${esc(q.a)}</b><small>${q.eras[0]}　${esc(plain(q.q))}</small></span><span>${marks(R[q.id].h)}${R[q.id].ew>R[q.id].ec?`<small>${C.short}×</small>`:''}</span></div>`;
+  $('wrongL').innerHTML=weakList(1).slice(0,40).map(q=>`<div><span><b>${esc(q.a)}</b><small>${q.eras[0]}　${esc(plain(q.q))}</small></span><span><b>${R[q.id].w}回</b><small>${marks(R[q.id].h)}</small></span></div>`).join('')||none;
   $('weakL').innerHTML=weakList().slice(0,40).map(li).join('')||none;$('goodL').innerHTML=Q.filter(q=>status(q)===3&&!weakOf(R[q.id])).sort((a,b)=>R[b.id].s-R[a.id].s).slice(0,40).map(li).join('')||none;
   $('mixE').innerHTML=Object.entries(MIX).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([k,n])=>{const[x,y]=k.split('>');return`<div><span><b>${esc(x)}</b><small>「${esc(y)}」とまちがえた</small></span><span>${n}回</span></div>`}).join('')||none;
   $('days').innerHTML=Object.keys(DAY).sort().reverse().slice(0,40).map(d=>{const x=DAY[d];return`<div><span>${esc(d).replace(/^\d+-0?(\d+)-0?(\d+)$/,'$1月$2日')}<small>${x.c+x.w}問中 ${x.c}問 正解（読んでもらって ${x.p}、自分で ${x.k}）</small></span><b>${pct(x.c,x.w)}</b></div>`}).join('')||none}
-function repText(){const T=sums(()=>true),o=['歴史 口頭練習の記録 '+D0(),[3,2,1,0].map(i=>ST[i][0]+T.s[i]).join(' '),'','【時代別】答えの正解率／時代の正解率'];ERA.forEach(e=>{const x=sums(q=>q.eras[0]===e[0]);o.push(`${e[0]} ${pct(x.c,x.w)}／${pct(x.ec,x.ew)}`)});o.push('','【種類別】');for(const k in TYPE){const x=sums(q=>q.type===k);o.push(`${TYPE[k]} ${pct(x.c,x.w)}（${x.c+x.w}回）`)}o.push('','【にがて】',...weakList().map(q=>`${q.a}（${q.eras[0]}）${marks(R[q.id].h)}`),'','【取りちがえた時代】',...Object.entries(MIX).map(([k,n])=>k.replace('>',' → ')+' '+n+'回'),'','【日ごと】',...Object.keys(DAY).sort().map(d=>`${d} ${DAY[d].c}/${DAY[d].c+DAY[d].w}`));return o.join('\n')}
+function repText(){const T=sums(()=>true),o=['歴史 口頭練習の記録 '+D0(),[3,2,1,0].map(i=>ST[i][0]+T.s[i]).join(' '),'','【'+C.unit+'別】答えの正解率／「'+C.ask+'」の正解率'];ERA.forEach(e=>{const x=sums(q=>q.eras[0]===e[0]);o.push(`${e[0]} ${pct(x.c,x.w)}／${pct(x.ec,x.ew)}`)});o.push('','【種類別】');for(const k in TYPE){const x=sums(q=>q.type===k);o.push(`${TYPE[k]} ${pct(x.c,x.w)}（${x.c+x.w}回）`)}o.push('','【にがて】',...weakList().map(q=>`${q.a}（${q.eras[0]}）${marks(R[q.id].h)}`),'','【まちがえた回数】',...weakList(1).map(q=>`${q.a} ${R[q.id].w}回`),'','【取りちがえた'+C.unit+'】',...Object.entries(MIX).map(([k,n])=>k.replace('>',' → ')+' '+n+'回'),'','【日ごと】',...Object.keys(DAY).sort().map(d=>`${d} ${DAY[d].c}/${DAY[d].c+DAY[d].w}`));return o.join('\n')}
 async function copy(t,el){try{await navigator.clipboard.writeText(t);el.textContent='コピーしました。'}catch(e){el.textContent='コピーできませんでした。'}}
 // ---- ボタン ----
 $('goP').onclick=()=>begin('day','p');$('goC').onclick=()=>begin('day','c');$('more').onclick=()=>{const k='x_'+D0();put(k,{add:(L.docs[k]?.add||0)+10});drawHome()};
-const weak=w=>()=>begin('weak',w,shuf(weakList().slice(0,40)).map(q=>q.id));$('weakP').onclick=weak('p');$('weakC').onclick=weak('c');
+$('wk').onchange=drawHome;const weak=w=>()=>begin('weak',w,shuf(weakList(wk())).sort((a,b)=>DONE.has(a.id)-DONE.has(b.id)).map(q=>q.id));$('weakP').onclick=weak('p');$('weakC').onclick=weak('c');
 $('pick').innerHTML=ERA.map((e,i)=>`<button data-e="${i}" style="background:${e[1]}">${e[0]}</button>`).join('');
 $('pick').onclick=e=>{const i=e.target.dataset?.e;if(i!==undefined)begin('era',document.querySelector('[name=how]:checked').value,shuf(Q.filter(q=>q.eras[0]===ERA[i][0])).sort((a,b)=>(status(a)||1.5)-(status(b)||1.5)).slice(0,40).map(q=>q.id))};
 $('quit').onclick=home;$('toRep').onclick=report;document.querySelectorAll('.back').forEach(b=>b.onclick=home);$('copyRep').onclick=()=>copy(repText(),$('copyMsg'));
-$('toSet').onclick=()=>{const c=conf();for(const k of['n','scope','era'])$('s_'+k).value=String(c[k]);$('s_furi').value=String(L.furi);$('own').value=c.own;$('gasUrl').value=L.gas;$('bk').value='';show('set')};
-for(const k of['n','scope','era'])$('s_'+k).onchange=e=>put('conf',{...conf(),[k]:+e.target.value});$('s_furi').onchange=e=>{L.furi=+e.target.value;keep();show('set')};
+$('toSet').onclick=()=>{const c=conf();for(const k of['nw','rg','era'])$('s_'+k).value=String(c[k]);$('s_furi').value=String(L.furi);$('own').value=c.own;$('gasUrl').value=L.gas;$('bk').value='';show('set')};
+for(const k of['nw','rg','era'])$('s_'+k).onchange=e=>put('conf',{...conf(),[k]:+e.target.value});$('s_furi').onchange=e=>{L.furi=+e.target.value;keep();show('set')};
 $('ownSave').onclick=()=>{const p=parseOwn($('own').value);put('conf',{...conf(),own:$('own').value});$('ownMsg').textContent=`${p.ok.length}問を保存しました。`+(p.bad.length?`${p.bad.join('、')}行目は読みとれませんでした。`:'')};
 $('gasCopy').onclick=()=>copy(GAS_CODE,$('gasMsg'));
 $('gasOn').onclick=async()=>{const u=$('gasUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){$('gasMsg').textContent='「https://script.google.com/macros/s/」で始まり「/exec」で終わるURLを入れてください。';return}L.gas=u;try{localStorage.setItem(URLKEY,u)}catch(e){}since=0;for(const k in L.docs)L.dirty[k]=1;keep();$('gasMsg').textContent='つないでいます…';try{await gas();$('gasMsg').textContent='つながりました。';push()}catch(e){state('bad');$('gasMsg').textContent='つながりません。デプロイの「アクセスできるユーザー」が「全員」か、確かめてください。'}};

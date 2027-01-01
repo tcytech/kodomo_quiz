@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>公民・時事 口頭練習</title>
+<meta name="claude:search" content="中学受験の公民を一問一答する練習アプリ。おうちの人がスマホで問題を読んで出す形と、子どもがiPadで自分で読んで答える形の両方ができ、どちらで答えても同じ記録に入る。まちがえた問題は次の日にもう一度出て、分野ごとの得意・苦手や、まちがえた回数がわかる。クリーム色の大きな文字の画面。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fffef0;--ink:#1d2b33;--sub:#56646b;--main:#5b3a78;--soft:#e6dff0;--ok:#1f7a5c;--ng:#c8371e;--line:#d9d6bd}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.8 "Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,5vw,34px);line-height:1.2;font-weight:900}h2{font-size:22px;line-height:1.4;font-weight:900}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:52px;padding:8px 20px;border:2px solid var(--main);border-radius:14px;background:#fff;color:var(--main);font-weight:700;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--main);color:#fff}button.ok{background:var(--ok);border-color:var(--ok);color:#fff}button.ng{background:var(--ng);border-color:var(--ng);color:#fff}button:disabled{opacity:.4}
+:focus-visible{outline:4px solid #f2a93b;outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:20px 18px 40px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.sub{color:var(--sub);font-size:15px;line-height:1.6}
+rt{font-size:.48em;font-weight:400}.nofuri rt{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#band{display:flex;height:46px}#band span{flex:1;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;line-height:1.1;text-align:center}
+#band.dim span{opacity:.22;color:transparent}#band.dim span.on{opacity:1;color:#fff;font-size:17px;flex:2.4}
+@media(max-width:700px){#band{height:34px}#band span{font-size:0}#band.dim span.on{font-size:16px;flex:5}}
+</style>
+<div id="band" aria-hidden="true"></div>
+<main>
+<style>
+#home{display:grid;gap:26px}
+.today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px 30px;align-items:center;background:var(--main);color:#fff;border-radius:26px;padding:28px}
+.today b{font-size:80px;line-height:1;font-weight:900}.today .note{font-size:16px;line-height:1.6}
+.today .two2{display:grid;gap:12px}.today button{background:#fff;border:0;min-height:78px;font-size:21px;line-height:1.35;text-align:left}.today button small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+@media(max-width:640px){.today{grid-template-columns:minmax(0,1fr);padding:22px}}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}.pick button{padding:6px;border:0;color:#fff}
+#sync::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#b9b59a;margin-right:8px}#sync.on::before{background:var(--ok)}#sync.bad::before{background:var(--ng)}
+</style>
+<section id="home">
+  <div class="row" style="justify-content:space-between"><h1>公民・時事 口頭練習</h1><div class="row"><button id="toRep">きろく</button><button id="toSet">せってい</button></div></div>
+  <div class="today"><div><p id="tLabel"></p><p><b id="tNum"></b> <span id="tUnit"></span></p><p class="note" id="tNote"></p></div>
+    <div class="two2"><button id="goP">おうちの人が読んで出す<small>答えも見えます。〇か×をおします</small></button><button id="goC">自分で読んで答える<small>声に出して答えてから、答えを見ます</small></button><button id="more" hidden>もう10問ふやす</button></div></div>
+  <p id="sync" class="sub" role="status"></p>
+  <div><h2>まちがえた問題を練習する</h2><div class="row" id="wk" style="margin:6px 0 4px;gap:6px 22px"><label><input type="radio" name="wk" value="0" checked> いまのにがて <b></b></label><label><input type="radio" name="wk" value="1"> 1回でもまちがえた <b></b></label><label><input type="radio" name="wk" value="2"> 2回以上まちがえた <b></b></label></div><p class="sub" id="wNote"></p><div class="row" style="margin-top:10px"><button id="weakP">読んで出す</button><button id="weakC">自分で答える</button></div></div>
+  <div><h2>分野をえらんで練習する</h2><div class="row" style="margin:6px 0 10px" id="how"><label><input type="radio" name="how" value="p" checked> 読んで出す</label><label><input type="radio" name="how" value="c"> 自分で答える</label></div><div class="pick" id="pick"></div></div>
+</section>
+
+<style>
+#play{display:grid;gap:16px}#bar{flex:1;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}#bar i{display:block;height:100%;background:var(--main);width:0}
+#q{font-size:clamp(25px,4.4vw,38px);line-height:2;font-weight:700;min-height:4em}
+#ans{border-radius:24px;padding:14px 20px 18px;text-align:center;background:#fff;border:4px solid var(--main)}#ans.ok{border-color:var(--ok)}#ans.ng{border-color:var(--ng)}
+#ans .y{font-size:21px;line-height:1.4}#ans .a{font-size:clamp(32px,6vw,54px);line-height:1.3;font-weight:900}#ans .n{font-size:19px;line-height:1.9;font-weight:700;color:var(--main)}#ans .n:empty{display:none}#ans .e{font-size:18px;color:var(--sub)}
+#state{font-size:21px;font-weight:700;text-align:center;line-height:1.6}
+#btns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px}#btns button{min-height:84px;font-size:24px;padding:6px}
+#eras{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}#eras button{border:0;color:#fff;padding:4px}
+</style>
+<section id="play" hidden>
+  <div class="row" style="flex-wrap:nowrap"><button id="quit">やめる</button><div id="bar"><i></i></div><span id="cnt"></span></div>
+  <p id="q"></p>
+  <div id="ans" hidden><p class="y"></p><p class="a"></p><p class="n"></p><p class="e"></p></div>
+  <p id="state" role="status"></p>
+  <div id="eras" hidden></div><div id="btns"></div>
+  <div><button id="undo" hidden>ひとつ前をやりなおす</button></div>
+</section>
+
+<style>
+#done{display:grid;gap:20px}.score{background:var(--main);color:#fff;border-radius:26px;padding:26px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:baseline}.score b{font-size:64px;line-height:1.1;font-weight:900}
+.list>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 0;border-top:2px solid var(--line);align-items:center}
+.list b{font-size:20px}.list small{font-size:15px;color:var(--sub);display:block;line-height:1.7}.list button{min-height:44px;font-size:15px;padding:4px 14px}
+</style>
+<section id="done" hidden><h1 id="dT"></h1><div class="score"><span><b id="dC"></b> 問 正解</span><span id="dE"></span></div><div id="dB" class="row"></div>
+  <div><h2 id="dH"></h2><div class="list" id="dL" style="margin-top:10px"></div></div></section>
+
+<style>
+#rep{display:grid;gap:30px}.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.tiles b{display:block;font-size:44px;line-height:1.1;font-weight:900}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.er{display:grid;grid-template-columns:112px minmax(0,1fr) 130px;gap:6px 14px;align-items:center;padding:7px 0}.er .b{display:flex;height:26px;border-radius:6px;overflow:hidden;background:#ebe8d2;gap:2px}
+.er span:last-child{font-size:15px;line-height:1.4}@media(max-width:560px){.er{grid-template-columns:78px minmax(0,1fr) 88px;font-size:15px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+#set{display:grid;gap:22px}.f{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:6px 20px;align-items:center;border-top:2px solid var(--line);padding-top:14px}
+.f select,input[type=url]{min-height:50px;border:2px solid var(--main);border-radius:12px;padding:4px 12px;background:#fff;width:100%}@media(max-width:560px){.f{grid-template-columns:minmax(0,1fr)}}
+input[type=radio]{width:22px;height:22px;vertical-align:-4px;accent-color:var(--main)}
+textarea{width:100%;border:2px solid var(--main);border-radius:12px;padding:12px;background:#fff;font-size:16px;line-height:1.7}ol{margin:8px 0;padding-left:1.5em}
+</style>
+<section id="rep" hidden>
+  <div class="row" style="justify-content:space-between"><h1>きろく</h1><button class="back">もどる</button></div>
+  <div><div class="tiles" id="tiles"></div><p id="p3" style="margin-top:10px"></p></div>
+  <div><h2>分野ごとのおぼえぐあい</h2><p class="key" id="key"></p><div id="eraRows" style="margin-top:8px"></div><p class="sub">右の数字は、答えの正解率と「それはどこの話？」の正解率です。その日のうちにやり直した分は、どの数字にも入りません。</p></div>
+  <div><h2>問題の種類ごとの正解率</h2><div id="typeRows"></div></div>
+  <div><h2>まちがえた回数が多い順</h2><div class="list" id="wrongL" style="margin-top:10px"></div></div>
+  <div class="two"><div><h2>にがてな問題</h2><div class="list" id="weakL"></div></div><div><h2>得意な問題</h2><div class="list" id="goodL"></div></div></div>
+  <div class="two"><div><h2>日ごとの記録</h2><div class="list" id="days"></div></div><div><h2>取りちがえた分野</h2><div class="list" id="mixE"></div></div></div>
+  <div class="row"><button class="go" id="copyRep">記録を文章でコピー</button><span class="sub" id="copyMsg">Claudeにはりつけると、苦手の分析を頼めます。</span></div>
+</section>
+
+<section id="set" hidden>
+  <div class="row" style="justify-content:space-between"><h1>せってい</h1><button class="back">もどる</button></div>
+  <p class="sub">問題数、範囲、「それはどこの話？」は、つないだ端末すべてで同じになります。</p>
+  <label class="f"><span>1日の新しい問題<br><span class="sub">復習の問題は、これとは別に出ます。</span></span><select id="s_nw"><option value="0">0問（復習だけ）</option><option value="3">3問</option><option value="4">4問</option><option value="5">5問</option><option value="8">8問</option><option value="10">10問</option><option value="15">15問</option><option value="20">20問</option><option value="30">30問</option></select></label>
+  <label class="f"><span>新しく出す範囲<br><span class="sub">どれも、大事なものから先に出ます。</span></span><select id="s_rg"><option value="0">大事な内容だけ</option><option value="1">次に大事な内容まで</option><option value="2">全部</option></select></label>
+  <p class="sub">1回目で正解した問題は、10日後と20日後に出ます。まちがえた問題は、次の日から何度も出ます。その日のうちにやり直した分は、〇も×も記録に入りません。</p>
+  <label class="f"><span>「それはどこの話？」も聞く</span><select id="s_era"><option value="1">聞く</option><option value="0">聞かない</option></select></label>
+  <label class="f"><span>ふりがな（この端末だけ）</span><select id="s_furi"><option value="1">つける</option><option value="0">つけない</option></select></label>
+  <div id="gasBox"><h2>2台をつなぐ</h2><p class="sub">Googleスプレッドシートに記録をためます。最初の1回だけ、次の準備がいります。</p>
+    <ol class="sub"><li>新しいスプレッドシートを作り、「拡張機能」→「Apps Script」を開きます。</li><li>下のボタンでコピーした文を、全部はりつけて保存します。</li><li>「デプロイ」→「新しいデプロイ」→「ウェブアプリ」。実行は「自分」、アクセスは「全員」にします。</li><li>出てきたURLを下に入れて「つなぐ」をおします。</li><li>「もう1台用のリンクをコピー」して、iPadで開きます。</li></ol>
+    <div class="row"><button id="gasCopy">スクリプトをコピー</button></div>
+    <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="ウェブアプリのURL" style="margin:12px 0"><div class="row"><button id="gasOn" class="go">つなぐ</button><button id="gasLink">もう1台用のリンクをコピー</button><span class="sub" id="gasMsg"></span></div></div>
+  <div><h2>問題を足す</h2><p class="sub">1行に1問。「問題 , 答え , 答えのよみ , 分野」の順に書きます。表計算からのはりつけもできます。</p>
+    <textarea id="own" rows="4" placeholder="市の仕事をまとめる、住民が選ぶ代表者は？, 市長, しちょう, 地方自治"></textarea><div class="row" style="margin-top:10px"><button id="ownSave">保存する</button><span id="ownMsg" class="sub"></span></div></div>
+  <div><h2>記録のひかえ</h2><textarea id="bk" rows="3" aria-label="記録のひかえ"></textarea><div class="row" style="margin-top:10px"><button id="bkOut">ひかえを作る</button><button id="bkIn">ひかえから戻す</button><button id="wipe">記録を全部消す</button><span id="bkMsg" class="sub"></span></div></div>
+</section>
+</main>
+<script>
+const DATA=[
+["憲法","し","{日本国|にほんこく}{憲法|けんぽう}の{三|みっ}つの{原則|げんそく}は、{国民|こくみん}{主権|しゅけん}、{基本|きほん}{的|てき}{人権|じんけん}の{尊重|そんちょう}と、もう{一|ひと}つは？","平和主義","へいわしゅぎ",0,1,""],
+["憲法","し","{国|くに}の{政治|せいじ}を{決|き}める{力|ちから}が、{国民|こくみん}にあることを{何|なん}という？","国民主権","こくみんしゅけん",0,1,""],
+["憲法","権","だれもが{生|う}まれながらにもっている、{人間|にんげん}らしく{生|い}きる{権利|けんり}を{何|なん}という？","基本的人権","きほんてきじんけん",0,1,""],
+["憲法","数","{平和|へいわ}{主義|しゅぎ}を{定|さだ}めているのは、{憲法|けんぽう}の{第|だい}{何条|なんじょう}？","第9条","だいきゅうじょう",0,1,""],
+["憲法","事","{日本国|にほんこく}{憲法|けんぽう}が{公布|こうふ}されたのは、1946{年|ねん}の{何月|なんがつ}{何日|なんにち}？","11月3日","じゅういちがつみっか",0,1,"メモ：いまの{文化|ぶんか}の{日|ひ}"],
+["憲法","事","{日本国|にほんこく}{憲法|けんぽう}が{施行|しこう}されたのは、1947{年|ねん}の{何月|なんがつ}{何日|なんにち}？","5月3日","ごがつみっか",0,1,"メモ：{憲法|けんぽう}{記念日|きねんび}。2027{年|ねん}で80{年|ねん}"],
+["憲法","し","{大日本帝国憲法|だいにっぽんていこくけんぽう}で、{主権|しゅけん}をもっていたのはだれ？","天皇","てんのう",0,1,""],
+["憲法","権","{大日本帝国憲法|だいにっぽんていこくけんぽう}では、{国民|こくみん}の{権利|けんり}は、{何|なん}の{範囲|はんい}の{中|なか}だけで{認|みと}められていた？","法律","ほうりつ",0,1,"メモ：いまの{憲法|けんぽう}では、{永久|えいきゅう}の{権利|けんり}"],
+["憲法","し","{日本国|にほんこく}{憲法|けんぽう}で、{天皇|てんのう}は{日本国|にほんこく}と{国民|こくみん}のまとまりの、{何|なん}とされている？","象徴","しょうちょう",1,1,""],
+["憲法","し","{国民|こくみん}の{三|みっ}つの{義務|ぎむ}は、{教育|きょういく}を{受|う}けさせる{義務|ぎむ}、{働|はたら}く{義務|ぎむ}と、もう{一|ひと}つは？","納税の義務","のうぜいのぎむ",1,1,"「{税金|ぜいきん}を{納|おさ}める{義務|ぎむ}」でも{正解|せいかい}"],
+["憲法","し","{天皇|てんのう}が、{内閣|ないかく}の{助言|じょげん}と{承認|しょうにん}によって{行|おこな}う{仕事|しごと}を{何|なん}という？","国事行為","こくじこうい",1,1,""],
+["憲法","し","{憲法|けんぽう}を{変|か}えるとき、{国会|こっかい}が{案|あん}を{示|しめ}したあとに、{国民|こくみん}が{行|おこな}う{投票|とうひょう}は？","国民投票","こくみんとうひょう",1,1,""],
+["憲法","し","{国会|こっかい}、{内閣|ないかく}、{裁判|さいばん}{所|しょ}の{三|みっ}つに、{国|くに}の{力|ちから}を{分|わ}けるしくみは？","三権分立","さんけんぶんりつ",0,1,""],
+["憲法","理","{国|くに}の{力|ちから}を、{国会|こっかい}、{内閣|ないかく}、{裁判|さいばん}{所|しょ}の{三|みっ}つに{分|わ}けるのはなぜ？","力が一つに集まるのを防ぐため","ちからがひとつにあつまるのをふせぐため",1,1,"「{一|ひと}つに{集|あつ}まる」「{防|ふせ}ぐ」が{言|い}えたら〇"],
+["人権","権","{健康|けんこう}で{文化|ぶんか}{的|てき}な{最低|さいてい}{限度|げんど}の{生活|せいかつ}を{営|いとな}む{権利|けんり}を{何|なん}という？","生存権","せいぞんけん",0,1,""],
+["人権","数","{生存|せいぞん}{権|けん}を{定|さだ}めているのは、{憲法|けんぽう}の{第|だい}{何条|なんじょう}？","第25条","だいにじゅうごじょう",0,1,""],
+["人権","権","{生存|せいぞん}{権|けん}、{教育|きょういく}を{受|う}ける{権利|けんり}、{働|はたら}く{権利|けんり}などを、まとめて{何|なん}という？","社会権","しゃかいけん",0,1,""],
+["人権","権","だれもが{差別|さべつ}されず、{同|おな}じように{扱|あつか}われる{権利|けんり}は？","平等権","びょうどうけん",0,1,""],
+["人権","権","{自分|じぶん}の{意見|いけん}を{発表|はっぴょう}したり、{仕事|しごと}を{自由|じゆう}に{選|えら}んだりできる{権利|けんり}は？","自由権","じゆうけん",1,1,""],
+["人権","権","{選挙|せんきょ}で{投票|とうひょう}したり、{立|りっ}{候補|こうほ}したりして、{政治|せいじ}に{加|くわ}わる{権利|けんり}は？","参政権","さんせいけん",0,1,""],
+["人権","権","{環境|かんきょう}{権|けん}や{知|し}る{権利|けんり}のように、{憲法|けんぽう}に{書|か}かれていない{権利|けんり}を、まとめて{何|なん}という？","新しい人権","あたらしいじんけん",1,1,""],
+["人権","権","{名前|なまえ}や{住所|じゅうしょ}などを、{勝手|かって}に{人|ひと}に{知|し}られない{権利|けんり}は？","プライバシーの権利","ぷらいばしーのけんり",1,1,""],
+["人権","権","{国|くに}や{市|し}に、{情報|じょうほう}を{見|み}せるよう{求|もと}める{権利|けんり}は？","知る権利","しるけんり",1,1,""],
+["人権","権","{研究|けんきゅう}や{勉強|べんきょう}を、{自由|じゆう}にできる{権利|けんり}を{何|なん}という？","学問の自由","がくもんのじゆう",1,1,""],
+["人権","し","1985{年|ねん}に{作|つく}られた、{仕事|しごと}で{男女|だんじょ}を{差別|さべつ}してはいけないと{定|さだ}めた{法律|ほうりつ}は？","男女雇用機会均等法","だんじょこようきかいきんとうほう",0,1,""],
+["人権","し","1999{年|ねん}に{作|つく}られた、{男女|だんじょ}が{協力|きょうりょく}して{社会|しゃかい}を{作|つく}るための{法律|ほうりつ}は？","男女共同参画社会基本法","だんじょきょうどうさんかくしゃかいきほんほう",1,1,""],
+["人権","し","{男女|だんじょ}の{差|さ}の{大|おお}きさを、{国|くに}ごとに{表|あらわ}した{数字|すうじ}を{何|なん}という？","ジェンダーギャップ指数","じぇんだーぎゃっぷしすう",1,1,"「ジェンダー・ギャップ」でも{正解|せいかい}"],
+["人権","し","{子|こ}どもを{育|そだ}てるために、{仕事|しごと}を{休|やす}める{制度|せいど}は？","育児休業","いくじきゅうぎょう",1,1,"「{育休|いくきゅう}」「{育児|いくじ}{休暇|きゅうか}」でも{正解|せいかい}"],
+["人権","し","1948{年|ねん}に{国際|こくさい}{連合|れんごう}で{決|き}められた、{世界|せかい}の{人権|じんけん}の{手本|てほん}となる{宣言|せんげん}は？","世界人権宣言","せかいじんけんせんげん",1,1,""],
+["人権","し","ある{民族|みんぞく}や{国|くに}の{人|ひと}たちを、{差別|さべつ}する{言葉|ことば}で{傷|きず}つけることは？","ヘイトスピーチ","へいとすぴーち",1,1,""],
+["国会","し","{法律|ほうりつ}を{作|つく}ることができる、{国|くに}でただ{一|ひと}つの{機関|きかん}は？","国会","こっかい",0,1,""],
+["国会","数","{参議|さんぎ}{院|いん}{議員|ぎいん}の{任期|にんき}は{何年|なんねん}？","6年","ろくねん",0,0,""],
+["国会","し","{参議|さんぎ}{院|いん}に、{解散|かいさん}はある？ない？","ない","ない",0,0,"メモ：{衆議|しゅうぎ}{院|いん}には{解散|かいさん}がある"],
+["国会","数","{衆議|しゅうぎ}{院|いん}{議員|ぎいん}の{任期|にんき}は{何年|なんねん}？","4年","よねん",0,0,"メモ：とちゅうで{解散|かいさん}されることもある"],
+["国会","数","{参議|さんぎ}{院|いん}{議員|ぎいん}の{選挙|せんきょ}は、{何年|なんねん}ごとに{半分|はんぶん}ずつ{行|おこな}う？","3年","さんねん",0,0,""],
+["国会","数","{参議|さんぎ}{院|いん}{議員|ぎいん}の{数|かず}は{何人|なんにん}？","248人","にひゃくよんじゅうはちにん",0,0,""],
+["国会","数","{衆議|しゅうぎ}{院|いん}{議員|ぎいん}の{数|かず}は、いま{何人|なんにん}？","465人","よんひゃくろくじゅうごにん",1,0,"メモ：これからの{選挙|せんきょ}で434{人|にん}にへらす{法律|ほうりつ}が、2026{年|ねん}12{月|がつ}に{成立|せいりつ}した"],
+["国会","数","{衆議|しゅうぎ}{院|いん}{議員|ぎいん}に{立|りっ}{候補|こうほ}できるのは、{何才|なんさい}から？","25才","にじゅうごさい",0,0,""],
+["国会","数","{参議|さんぎ}{院|いん}{議員|ぎいん}に{立|りっ}{候補|こうほ}できるのは、{何才|なんさい}から？","30才","さんじゅっさい",0,0,""],
+["国会","し","{国|くに}の1{年間|ねんかん}の{収入|しゅうにゅう}と{支出|ししゅつ}の{計画|けいかく}を{何|なん}という？","予算","よさん",0,1,""],
+["国会","役","{国|くに}の{予算|よさん}を{決|き}めるのは、どの{機関|きかん}？","国会","こっかい",1,1,"メモ：{案|あん}を{作|つく}るのは{内閣|ないかく}"],
+["国会","役","{予算|よさん}を{先|さき}に{話し合|はなしあ}うのは、{衆議|しゅうぎ}{院|いん}と{参議|さんぎ}{院|いん}のどちら？","衆議院","しゅうぎいん",0,0,""],
+["国会","し","{予算|よさん}などで、{衆議|しゅうぎ}{院|いん}の{決定|けってい}が{参議|さんぎ}{院|いん}より{重|おも}く{見|み}られることを{何|なん}という？","衆議院の優越","しゅうぎいんのゆうえつ",0,0,""],
+["国会","理","{衆議|しゅうぎ}{院|いん}の{決定|けってい}が、{参議|さんぎ}{院|いん}より{重|おも}く{見|み}られるのはなぜ？","任期が短く、解散もあるので、国民の意見を反映しやすいから","にんきがみじかく、かいさんもあるので、こくみんのいけんをはんえいしやすいから",1,1,"「{任期|にんき}が{短|みじか}い」か「{解散|かいさん}がある」と、「{国民|こくみん}の{意見|いけん}」が{言|い}えたら〇"],
+["国会","役","{内閣総理大臣|ないかくそうりだいじん}を{指名|しめい}するのは、どの{機関|きかん}？","国会","こっかい",0,1,""],
+["国会","役","{外国|がいこく}との{条約|じょうやく}を{認|みと}める（{承認|しょうにん}する）のは、どの{機関|きかん}？","国会","こっかい",1,1,"メモ：{条約|じょうやく}を{結|むす}ぶのは{内閣|ないかく}"],
+["国会","し","{内閣|ないかく}を{信頼|しんらい}できないと、{衆議|しゅうぎ}{院|いん}が{決|き}めることを{何|なん}という？","内閣不信任決議","ないかくふしんにんけつぎ",1,1,"「{内閣|ないかく}{不|ふ}{信任|しんにん}」でも{正解|せいかい}"],
+["国会","し","{国会|こっかい}が、{裁判|さいばん}{官|かん}をやめさせるかどうかを{決|き}める{裁判|さいばん}は？","弾劾裁判","だんがいさいばん",1,1,""],
+["国会","し","{法律|ほうりつ}の{案|あん}を、{本|ほん}{会議|かいぎ}の{前|まえ}に、{少|すく}ない{人数|にんずう}の{議員|ぎいん}でくわしく{調|しら}べる{会|かい}は？","委員会","いいんかい",1,0,""],
+["国会","し","{毎年|まいとし}1{月|がつ}に{開|ひら}かれる、150{日間|にちかん}の{国会|こっかい}は？","通常国会","つうじょうこっかい",1,1,"「{常会|じょうかい}」でも{正解|せいかい}"],
+["国会","し","{衆議|しゅうぎ}{院|いん}の{解散|かいさん}による{選挙|せんきょ}のあとに{開|ひら}かれる{国会|こっかい}は？","特別国会","とくべつこっかい",1,1,"「{特別会|とくべつかい}」でも{正解|せいかい}"],
+["内閣","し","{法律|ほうりつ}や{予算|よさん}にもとづいて、{実際|じっさい}に{政治|せいじ}を{進|すす}める{機関|きかん}は？","内閣","ないかく",1,1,""],
+["内閣","役","{外国|がいこく}と{条約|じょうやく}を{結|むす}ぶのは、どの{機関|きかん}？","内閣","ないかく",0,1,"メモ：{条約|じょうやく}を{認|みと}めるのは{国会|こっかい}"],
+["内閣","役","{最高|さいこう}{裁判|さいばん}{所|しょ}の{長官|ちょうかん}を{指名|しめい}するのは、どの{機関|きかん}？","内閣","ないかく",0,1,""],
+["内閣","し","{内閣|ないかく}の{大臣|だいじん}が{集|あつ}まって、{政治|せいじ}の{方針|ほうしん}を{決|き}める{会議|かいぎ}は？","閣議","かくぎ",0,1,""],
+["内閣","し","{内閣総理大臣|ないかくそうりだいじん}と{大臣|だいじん}が、{全員|ぜんいん}いっしょにやめることを{何|なん}という？","総辞職","そうじしょく",0,1,""],
+["内閣","し","{内閣|ないかく}が、{国会|こっかい}の{信頼|しんらい}をもとに{成り立|なりた}ち、{国会|こっかい}に{責任|せきにん}を{負|お}うしくみは？","議院内閣制","ぎいんないかくせい",1,1,""],
+["内閣","し","{内閣|ないかく}が、{法律|ほうりつ}を{行|おこな}うために{定|さだ}めるきまりは？","政令","せいれい",1,1,""],
+["内閣","役","{医療|いりょう}、{年金|ねんきん}、{仕事|しごと}のことを{担当|たんとう}する{省|しょう}は？","厚生労働省","こうせいろうどうしょう",1,0,""],
+["内閣","役","{選挙|せんきょ}、{地方|ちほう}{自治|じち}、{国勢|こくせい}{調査|ちょうさ}を{担当|たんとう}する{省|しょう}は？","総務省","そうむしょう",1,0,""],
+["内閣","役","{自然|しぜん}を{守|まも}ることや、{公害|こうがい}の{問題|もんだい}を{担当|たんとう}する{省|しょう}は？","環境省","かんきょうしょう",1,0,""],
+["内閣","役","{国|くに}の{予算|よさん}の{案|あん}や、{税金|ぜいきん}のことを{担当|たんとう}する{省|しょう}は？","財務省","ざいむしょう",2,0,""],
+["内閣","役","{学校|がっこう}や{文化|ぶんか}、スポーツのことを{担当|たんとう}する{省|しょう}は？","文部科学省","もんぶかがくしょう",2,0,""],
+["裁判所","し","{法律|ほうりつ}にもとづいて、{争|あらそ}いや{犯罪|はんざい}を{裁|さば}く{機関|きかん}は？","裁判所","さいばんしょ",1,1,""],
+["裁判所","役","{法律|ほうりつ}が{憲法|けんぽう}に{反|はん}していないかを{調|しら}べるのは、どの{機関|きかん}？","裁判所","さいばんしょ",0,1,"メモ：この{権限|けんげん}は「{違憲|いけん}{立法|りっぽう}{審査|しんさ}{権|けん}」"],
+["裁判所","し","{国|くに}に{一|ひと}つだけの、いちばん{上|うえ}の{裁判|さいばん}{所|しょ}は？","最高裁判所","さいこうさいばんしょ",1,1,""],
+["裁判所","し","{国民|こくみん}が{裁判|さいばん}{官|かん}といっしょに、{重|おも}い{犯罪|はんざい}の{裁判|さいばん}をする{制度|せいど}は？","裁判員制度","さいばんいんせいど",1,0,""],
+["裁判所","し","{同|おな}じ{事件|じけん}で、3{回|かい}まで{裁判|さいばん}を{受|う}けられるしくみは？","三審制","さんしんせい",1,0,""],
+["裁判所","し","{最高|さいこう}{裁判|さいばん}{所|しょ}の{裁判|さいばん}{官|かん}を、{国民|こくみん}が{投票|とうひょう}で{調|しら}べるしくみは？","国民審査","こくみんしんさ",2,1,""],
+["選挙","数","{選挙|せんきょ}で{投票|とうひょう}できるのは、{何才|なんさい}から？","18才","じゅうはっさい",0,1,""],
+["選挙","し","{一|ひと}つの{選挙|せんきょ}{区|く}から、{一人|ひとり}だけ{当選|とうせん}するしくみは？","小選挙区制","しょうせんきょくせい",0,1,""],
+["選挙","し","{政党|せいとう}がとった{票|ひょう}の{数|かず}に{合|あ}わせて、{議席|ぎせき}を{分|わ}けるしくみは？","比例代表制","ひれいだいひょうせい",0,1,""],
+["選挙","し","{政治|せいじ}について、{同|おな}じ{考|かんが}えの{人|ひと}が{集|あつ}まった{団体|だんたい}は？","政党","せいとう",1,1,""],
+["選挙","し","{内閣|ないかく}を{作|つく}って、{政権|せいけん}を{担当|たんとう}している{政党|せいとう}を{何|なん}という？","与党","よとう",1,1,""],
+["選挙","し","{政権|せいけん}を{担当|たんとう}していない{政党|せいとう}を{何|なん}という？","野党","やとう",1,1,""],
+["選挙","し","{決|き}まった{年|ねん}れいになれば、だれでも{投票|とうひょう}できる{選挙|せんきょ}の{原則|げんそく}は？","普通選挙","ふつうせんきょ",1,1,""],
+["選挙","し","だれに{投票|とうひょう}したかを、{人|ひと}に{知|し}られない{選挙|せんきょ}の{原則|げんそく}は？","秘密選挙","ひみつせんきょ",1,1,"「{秘密|ひみつ}{投票|とうひょう}」でも{正解|せいかい}"],
+["選挙","し","{投票日|とうひょうび}に{行|い}けない{人|ひと}が、その{前|まえ}に{投票|とうひょう}できる{制度|せいど}は？","期日前投票","きじつぜんとうひょう",1,1,"「きじつまえとうひょう」と{読|よ}んでも{正解|せいかい}"],
+["選挙","し","{選挙|せんきょ}{区|く}によって、{一票|いっぴょう}の{重|おも}みがちがう{問題|もんだい}を{何|なん}という？","一票の格差","いっぴょうのかくさ",2,1,""],
+["地方自治","し","{都道府県|とどうふけん}や{市町村|しちょうそん}が、{法律|ほうりつ}の{範囲|はんい}の{中|なか}で{作|つく}るきまりは？","条例","じょうれい",0,0,""],
+["地方自治","役","{市|し}の{条例|じょうれい}や{予算|よさん}を{決|き}めるのは、どの{機関|きかん}？","市議会","しぎかい",0,1,"「{議会|ぎかい}」でも{正解|せいかい}"],
+["地方自治","し","{住民|じゅうみん}が{直接|ちょくせつ}{選|えら}ぶ、{都道府県|とどうふけん}の{代表|だいひょう}{者|しゃ}は？","知事","ちじ",0,0,""],
+["地方自治","数","{都道府県|とどうふけん}の{知事|ちじ}に{立|りっ}{候補|こうほ}できるのは、{何才|なんさい}から？","30才","さんじゅっさい",1,1,""],
+["地方自治","数","{市長|しちょう}に{立|りっ}{候補|こうほ}できるのは、{何才|なんさい}から？","25才","にじゅうごさい",2,1,""],
+["地方自治","権","{住民|じゅうみん}が{署名|しょめい}を{集|あつ}めて、{条例|じょうれい}を{作|つく}ることなどを{求|もと}める{権利|けんり}は？","直接請求権","ちょくせつせいきゅうけん",1,0,""],
+["地方自治","し","{署名|しょめい}を{集|あつ}めて、{市長|しちょう}などをやめさせるよう{求|もと}めることは？","リコール","りこーる",1,0,"「{解職|かいしょく}{請求|せいきゅう}」でも{正解|せいかい}"],
+["地方自治","し","{地域|ちいき}の{大事|だいじ}な{問題|もんだい}に、{住民|じゅうみん}が{賛成|さんせい}か{反対|はんたい}かを{投票|とうひょう}することは？","住民投票","じゅうみんとうひょう",0,0,""],
+["地方自治","し","{横浜市|よこはまし}や{川崎市|かわさきし}のように、{県|けん}の{仕事|しごと}の{一部|いちぶ}を{受|う}けもつ{大|おお}きな{市|し}は？","政令指定都市","せいれいしていとし",0,1,""],
+["地方自治","し","{地方|ちほう}の{収入|しゅうにゅう}の{差|さ}を{小|ちい}さくするために、{国|くに}が{配|くば}るお{金|かね}は？","地方交付税交付金","ちほうこうふぜいこうふきん",1,1,"「{地方|ちほう}{交付|こうふ}{税|ぜい}」でも{正解|せいかい}"],
+["地方自治","し","{好|す}きな{市町村|しちょうそん}などに{寄付|きふ}すると、{住民|じゅうみん}{税|ぜい}などが{安|やす}くなる{制度|せいど}は？","ふるさと納税","ふるさとのうぜい",1,1,""],
+["税・くらし","し","{物|もの}を{買|か}ったときに、だれもがはらう{税金|ぜいきん}は？","消費税","しょうひぜい",0,1,""],
+["税・くらし","し","{消費|しょうひ}{税|ぜい}のように、{納|おさ}める{人|ひと}と{負担|ふたん}する{人|ひと}がちがう{税金|ぜいきん}は？","間接税","かんせつぜい",0,1,""],
+["税・くらし","し","{所得|しょとく}{税|ぜい}のように、{納|おさ}める{人|ひと}と{負担|ふたん}する{人|ひと}が{同|おな}じ{税金|ぜいきん}は？","直接税","ちょくせつぜい",0,1,""],
+["税・くらし","し","{所得|しょとく}が{多|おお}い{人|ひと}ほど、{税金|ぜいきん}の{割合|わりあい}が{高|たか}くなるしくみは？","累進課税","るいしんかぜい",1,1,""],
+["税・くらし","し","{食料|しょくりょう}{品|ひん}などの{消費|しょうひ}{税|ぜい}を、ほかの{物|もの}より{低|ひく}くするしくみは？","軽減税率","けいげんぜいりつ",0,1,"メモ：いまは8パーセント"],
+["税・くらし","理","{食料|しょくりょう}{品|ひん}の{消費|しょうひ}{税|ぜい}を、ほかの{物|もの}より{低|ひく}くしているのはなぜ？","収入の少ない人の負担を軽くするため","しゅうにゅうのすくないひとのふたんをかるくするため",0,1,"「{収入|しゅうにゅう}の{少|すく}ない{人|ひと}」「{負担|ふたん}」が{言|い}えたら〇"],
+["税・くらし","し","{物|もの}のねだんが、{上|あ}がり{続|つづ}けることを{何|なん}という？","インフレーション","いんふれーしょん",0,1,"「インフレ」でも{正解|せいかい}。{入試|にゅうし}では{正式|せいしき}な{名前|なまえ}で"],
+["税・くらし","し","{物|もの}のねだんが、{下|さ}がり{続|つづ}けることを{何|なん}という？","デフレーション","でふれーしょん",1,1,"「デフレ」でも{正解|せいかい}"],
+["税・くらし","し","{日本|にほん}のお{札|さつ}を{発行|はっこう}する、{国|くに}の{中心|ちゅうしん}の{銀行|ぎんこう}は？","日本銀行","にっぽんぎんこう",0,1,"「にほんぎんこう」と{読|よ}んでも{正解|せいかい}"],
+["税・くらし","し","{国民|こくみん}{全員|ぜんいん}が、{医療|いりょう}{保険|ほけん}に{入|はい}るしくみを{何|なん}という？","国民皆保険","こくみんかいほけん",1,1,""],
+["税・くらし","し","{年金|ねんきん}や{医療|いりょう}{保険|ほけん}のように、みんながお{金|かね}を{出し合|だしあ}って{備|そな}えるしくみは？","社会保険","しゃかいほけん",1,1,""],
+["税・くらし","し","{生活|せいかつ}に{困|こま}っている{人|ひと}に、{国|くに}がお{金|かね}を{出|だ}して{助|たす}けるしくみは？","公的扶助","こうてきふじょ",1,1,"「{生活|せいかつ}{保護|ほご}」でも{正解|せいかい}。{入試|にゅうし}では「{公的|こうてき}{扶助|ふじょ}」"],
+["税・くらし","し","{子|こ}どもがへり、お{年|とし}よりの{割合|わりあい}がふえることを{何|なん}という？","少子高齢化","しょうしこうれいか",0,1,""],
+["税・くらし","し","{家族|かぞく}の{世話|せわ}や{介護|かいご}を、いつもしている{子|こ}どもを{何|なん}という？","ヤングケアラー","やんぐけあらー",1,1,""],
+["税・くらし","し","ちがう{医者|いしゃ}にも{意見|いけん}を{聞|き}くことを、カタカナで{何|なん}という？","セカンドオピニオン","せかんどおぴにおん",1,1,""],
+["税・くらし","し","{段差|だんさ}をなくすなど、だれもがくらしやすくすることを、カタカナで{何|なん}という？","バリアフリー","ばりあふりー",1,1,""],
+["税・くらし","し","{災害|さいがい}のとき、{自分|じぶん}で{自分|じぶん}の{身|み}を{守|まも}ることを{何|なん}という？","自助","じじょ",0,1,""],
+["税・くらし","し","{災害|さいがい}のとき、{近所|きんじょ}の{人|ひと}などが{助け合|たすけあ}うことを{何|なん}という？","共助","きょうじょ",0,1,""],
+["税・くらし","し","{災害|さいがい}のとき、{国|くに}や{市|し}などが{助|たす}けることを{何|なん}という？","公助","こうじょ",0,1,""],
+["税・くらし","し","{災害|さいがい}のときに{危|あぶ}ない{場所|ばしょ}や、{避難|ひなん}する{場所|ばしょ}をのせた{地図|ちず}は？","ハザードマップ","はざーどまっぷ",0,1,""],
+["税・くらし","し","{使|つか}い{終|お}わった{物|もの}を、{資源|しげん}にもどして{使|つか}うことを、カタカナで{何|なん}という？","リサイクル","りさいくる",0,1,""],
+["税・くらし","し","{同|おな}じ{物|もの}を、くり{返|かえ}し{使|つか}うことを、カタカナで{何|なん}という？","リユース","りゆーす",1,1,""],
+["税・くらし","し","ごみの{量|りょう}をへらすことを、カタカナで{何|なん}という？","リデュース","りでゅーす",1,1,""],
+["税・くらし","し","まだ{食|た}べられるのに、{捨|す}てられる{食|た}べ{物|もの}を{何|なん}という？","食品ロス","しょくひんろす",1,1,"「フードロス」でも{正解|せいかい}"],
+["税・くらし","し","{国民|こくみん}{一人|ひとり}ひとりにつけられた、12けたの{番号|ばんごう}は？","マイナンバー","まいなんばー",1,1,""],
+["税・くらし","し","インターネットなどで{広|ひろ}まる、うその{情報|じょうほう}を{何|なん}という？","フェイクニュース","ふぇいくにゅーす",1,1,""],
+["税・くらし","し","{宇都宮市|うつのみやし}などを{走|はし}る、{乗り降|のりお}りしやすい{新|あたら}しい{路面|ろめん}{電車|でんしゃ}を、アルファベットで{何|なん}という？","LRT","えるあーるてぃー",1,1,""],
+["税・くらし","事","1980{年代|ねんだい}の{終|お}わりごろの、{土地|とち}などのねだんが{上|あ}がりすぎた{好|こう}{景気|けいき}は？","バブル景気","ばぶるけいき",1,1,"「バブル{経済|けいざい}」でも{正解|せいかい}"],
+["国連","し","{世界|せかい}の{平和|へいわ}を{守|まも}るために、1945{年|ねん}にできた{国際|こくさい}{組織|そしき}は？","国際連合","こくさいれんごう",1,1,"メモ：{略|りゃく}して{国連|こくれん}。{入試|にゅうし}では{正式|せいしき}な{名前|なまえ}で"],
+["国連","し","{世界|せかい}の{平和|へいわ}と{安全|あんぜん}を{守|まも}る、{国連|こくれん}の{中心|ちゅうしん}の{会議|かいぎ}は？","安全保障理事会","あんぜんほしょうりじかい",0,1,"メモ：{略|りゃく}して{安保理|あんぽり}。{入試|にゅうし}では{正式|せいしき}な{名前|なまえ}で"],
+["国連","し","{安全|あんぜん}{保障|ほしょう}{理事|りじ}{会|かい}の、{常任理事国|じょうにんりじこく}を{全部|ぜんぶ}{言|い}うと？","アメリカ、イギリス、フランス、ロシア、中国","あめりか、いぎりす、ふらんす、ろしあ、ちゅうごく",0,1,"5つ{全部|ぜんぶ}{言|い}えたら〇"],
+["国連","し","{常任理事国|じょうにんりじこく}が{1か国|いっかこく}でも{反対|はんたい}すると、{決定|けってい}できなくなる{権利|けんり}は？","拒否権","きょひけん",0,0,""],
+["国連","理","ロシアのウクライナ{侵攻|しんこう}を、{安全|あんぜん}{保障|ほしょう}{理事|りじ}{会|かい}が{止|と}められないのはなぜ？","ロシアは常任理事国で、拒否権をもっているから","ろしあはじょうにんりじこくで、きょひけんをもっているから",0,1,"「{常任理事国|じょうにんりじこく}」「{拒否|きょひ}{権|けん}」が{言|い}えたら〇"],
+["国連","し","{子|こ}どもの{命|いのち}やくらしを{守|まも}る、{国連|こくれん}の{機関|きかん}は？","ユニセフ","ゆにせふ",0,1,"「{国連|こくれん}{児童|じどう}{基金|ききん}」でも{正解|せいかい}"],
+["国連","し","{教育|きょういく}や{文化|ぶんか}を{広|ひろ}め、{世界|せかい}{遺産|いさん}を{登録|とうろく}する{国連|こくれん}の{機関|きかん}は？","ユネスコ","ゆねすこ",1,1,""],
+["国連","し","2030{年|ねん}までに{世界|せかい}で{達成|たっせい}する、17の{目標|もくひょう}をアルファベットで{何|なん}という？","SDGs","えすでぃーじーず",0,0,"「{持続|じぞく}{可能|かのう}な{開発|かいはつ}{目標|もくひょう}」でも{正解|せいかい}"],
+["国連","し","{病気|びょうき}を{防|ふせ}ぎ、{人々|ひとびと}の{健康|けんこう}を{守|まも}る{国連|こくれん}の{機関|きかん}を、アルファベットで{何|なん}という？","WHO","だぶりゅーえいちおー",1,1,"「{世界|せかい}{保健|ほけん}{機関|きかん}」でも{正解|せいかい}"],
+["国連","し","{戦|たたか}いのあった{地域|ちいき}で、{停戦|ていせん}を{見守|みまも}る{国連|こくれん}の{活動|かつどう}を、アルファベットで{何|なん}という？","PKO","ぴーけーおー",1,1,"「{平和|へいわ}{維持|いじ}{活動|かつどう}」でも{正解|せいかい}"],
+["国連","し","{国連|こくれん}の{全部|ぜんぶ}の{加盟国|かめいこく}が{参加|さんか}する{会議|かいぎ}は？","総会","そうかい",1,1,""],
+["国連","し","{国連|こくれん}の{本部|ほんぶ}があるアメリカの{都市|とし}は？","ニューヨーク","にゅーよーく",1,1,""],
+["世界","し","ヨーロッパの{国々|くにぐに}が、{経済|けいざい}などで{協力|きょうりょく}する{組織|そしき}を、アルファベットで{何|なん}という？","EU","いーゆー",1,1,"「ヨーロッパ{連合|れんごう}」「{欧州連合|おうしゅうれんごう}」でも{正解|せいかい}"],
+["世界","し","EUの{多|おお}くの{国|くに}で{使|つか}われているお{金|かね}は？","ユーロ","ゆーろ",1,1,""],
+["世界","し","{東南|とうなん}アジアの{国々|くにぐに}が{協力|きょうりょく}する{組織|そしき}を、カタカナで{何|なん}という？","アセアン","あせあん",1,1,"「{東南|とうなん}アジア{諸国|しょこく}{連合|れんごう}」でも{正解|せいかい}。ASEANと{書|か}く"],
+["世界","し","{核|かく}{兵器|へいき}をもつ{国|くに}を、ふやさないための{条約|じょうやく}は？","核拡散防止条約","かくかくさんぼうしじょうやく",1,1,"「{核|かく}{兵器|へいき}{不|ふ}{拡散|かくさん}{条約|じょうやく}」「NPT」でも{正解|せいかい}"],
+["世界","し","{核|かく}{兵器|へいき}を、もたず、つくらず、もちこませずという、{日本|にほん}の{方針|ほうしん}は？","非核三原則","ひかくさんげんそく",1,1,""],
+["世界","し","{原子|げんし}{力|りょく}が{平和|へいわ}に{使|つか}われているかを{調|しら}べる{国際|こくさい}{機関|きかん}を、アルファベットで{何|なん}という？","IAEA","あいえーいーえー",1,1,"「{国際|こくさい}{原子|げんし}{力|りょく}{機関|きかん}」でも{正解|せいかい}"],
+["世界","し","2015{年|ねん}にパリで{決|き}まった、{地球|ちきゅう}{温暖|おんだん}{化|か}を{防|ふせ}ぐ{取り決|とりき}めは？","パリ協定","ぱりきょうてい",1,1,""],
+["世界","し","1997{年|ねん}に{京都|きょうと}の{会議|かいぎ}で{決|き}まった、{地球|ちきゅう}{温暖|おんだん}{化|か}を{防|ふせ}ぐ{取り決|とりき}めは？","京都議定書","きょうとぎていしょ",1,1,""],
+["世界","し","{主|おも}な{先進国|せんしんこく}の{首脳|しゅのう}が{集|あつ}まる{会議|かいぎ}を、カタカナで{何|なん}という？","サミット","さみっと",1,1,"「{主要|しゅよう}{国|こく}{首脳|しゅのう}{会議|かいぎ}」でも{正解|せいかい}"],
+["世界","し","{国|くに}が{発展|はってん}{途上国|とじょうこく}にお{金|かね}や{技術|ぎじゅつ}を{出|だ}す{援助|えんじょ}を、アルファベットで{何|なん}という？","ODA","おーでぃーえー",1,1,"「{政府|せいふ}{開発|かいはつ}{援助|えんじょ}」でも{正解|せいかい}"],
+["世界","し","{先進国|せんしんこく}と{発展|はってん}{途上国|とじょうこく}の{間|あいだ}の、{豊|ゆた}かさの{差|さ}の{問題|もんだい}は？","南北問題","なんぼくもんだい",1,1,""],
+["世界","し","{発展|はってん}{途上国|とじょうこく}の{人|ひと}が{作|つく}った{物|もの}を、{正|ただ}しいねだんで{買|か}う{取り組|とりく}みは？","フェアトレード","ふぇあとれーど",1,1,""],
+["時事","事","2025{年|ねん}10{月|がつ}、{日本|にほん}で{初|はじ}めて{女性|じょせい}の{内閣総理大臣|ないかくそうりだいじん}になった{人|ひと}は？","高市早苗","たかいちさなえ",0,1,"{入試|にゅうし}では、{漢字|かんじ}のフルネームで"],
+["時事","事","2026{年|ねん}2{月|がつ}に{選挙|せんきょ}があったのは、{衆議|しゅうぎ}{院|いん}と{参議|さんぎ}{院|いん}のどちら？","衆議院","しゅうぎいん",0,1,""],
+["時事","事","2026{年|ねん}11{月|がつ}にできた、{災害|さいがい}への{備|そな}えや{復興|ふっこう}の{中心|ちゅうしん}になる{国|くに}の{役所|やくしょ}は？","防災庁","ぼうさいちょう",0,1,""],
+["時事","事","2026{年|ねん}7{月|がつ}に{世界|せかい}{文化|ぶんか}{遺産|いさん}になった、{奈良|なら}{県|けん}の{遺跡|いせき}は？","飛鳥・藤原の宮都","あすか・ふじわらのきゅうと",0,1,""],
+["時事","事","2026{年|ねん}11{月|がつ}で、{日本国|にほんこく}{憲法|けんぽう}の{公布|こうふ}から{何年|なんねん}になった？","80年","はちじゅうねん",0,1,""],
+["時事","事","2026{年|ねん}で、{日本|にほん}が{国際|こくさい}{連合|れんごう}に{入|はい}ってから{何年|なんねん}になった？","70年","ななじゅうねん",1,1,"メモ：1956{年|ねん}、{日|にっ}ソ{共同|きょうどう}{宣言|せんげん}のあとに{加盟|かめい}"],
+["時事","事","2026{年|ねん}、イランへの{攻撃|こうげき}のあとで、{船|ふね}がほとんど{通|とお}れなくなった、{原油|げんゆ}を{運|はこ}ぶ{海峡|かいきょう}は？","ホルムズ海峡","ほるむずかいきょう",0,1,""],
+["時事","事","2022{年|ねん}にロシアがせめこんだ{国|くに}は？","ウクライナ","うくらいな",1,1,""],
+["時事","数","{食料|しょくりょう}{品|ひん}の{消費|しょうひ}{税|ぜい}は、2027{年|ねん}4{月|がつ}から{何|なん}パーセントになる？","1パーセント","いちぱーせんと",0,1,"メモ：2{年間|ねんかん}だけ。いまは8パーセント"],
+["時事","事","2026{年|ねん}に{決|き}まった、{最高|さいこう}{気温|きおん}が40{度|ど}{以上|いじょう}の{日|ひ}のよび{名|な}は？","酷暑日","こくしょび",1,1,"メモ：35{度|ど}{以上|いじょう}は{猛暑日|もうしょび}"],
+["時事","事","2026{年|ねん}7{月|がつ}に、{震度|しんど}7の{地震|じしん}が{起|お}きた{九州|きゅうしゅう}の{県|けん}は？","熊本県","くまもとけん",0,1,""],
+["時事","事","2026{年|ねん}で{発生|はっせい}から15{年|ねん}になった、{東北地方|とうほくちほう}などの{大|おお}きな{災害|さいがい}は？","東日本大震災","ひがしにほんだいしんさい",1,1,""],
+["時事","事","2025{年|ねん}に{大阪|おおさか}で{開|ひら}かれた、{国際|こくさい}{的|てき}な{博覧|はくらん}{会|かい}は？","大阪・関西万博","おおさか・かんさいばんぱく",1,1,"「{大阪|おおさか}{万博|ばんぱく}」でも{正解|せいかい}"],
+["時事","事","2027{年|ねん}3{月|がつ}から、{花|はな}と{緑|みどり}の{国際|こくさい}{的|てき}な{博覧|はくらん}{会|かい}が{開|ひら}かれる{神奈川|かながわ}{県|けん}の{市|し}は？","横浜市","よこはまし",0,1,"メモ：GREEN×EXPO 2027"],
+["時事","し","{観光|かんこう}{客|きゃく}がふえすぎて、{住民|じゅうみん}のくらしに{困|こま}りごとが{出|で}ることを、カタカナで{何|なん}という？","オーバーツーリズム","おーばーつーりずむ",1,1,"「{観光|かんこう}{公害|こうがい}」でも{正解|せいかい}"],
+["時事","し","{一人|ひとり}の{女性|じょせい}が、{一生|いっしょう}の{間|あいだ}に{産|う}む{子|こ}どもの{数|かず}の{平均|へいきん}を{何|なん}という？","合計特殊出生率","ごうけいとくしゅしゅっしょうりつ",1,1,"メモ：2025{年|ねん}は1.14"],
+["時事","事","2026{年|ねん}2{月|がつ}に、{冬|ふゆ}のオリンピックが{開|ひら}かれた{国|くに}は？","イタリア","いたりあ",1,1,""],
+["時事","事","2026{年|ねん}のサッカーワールドカップが{開|ひら}かれた3か{国|こく}は？","アメリカ、カナダ、メキシコ","あめりか、かなだ、めきしこ",1,1,"3つ{全部|ぜんぶ}{言|い}えたら〇"]
+];
+const GAS_CODE="// 口頭練習アプリ（歴史・地理・公民など）：端末どうしで記録を共有するためのスクリプト\n// 教科ごとに、自動で別のシートに分けて記録します。\n// Googleスプレッドシートの「拡張機能」→「Apps Script」に、全部はりつけて使います。\nfunction name_(s) {\n  return /^[a-z]{2,20}$/.test(s || '') ? s : 'rekishi';\n}\nfunction sheet_(name) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let s = ss.getSheetByName(name);\n  if (!s) { s = ss.insertSheet(name); s.getRange('A:B').setNumberFormat('@'); }\n  return s;\n}\nfunction rows_(name) {\n  const s = sheet_(name), n = s.getLastRow();\n  return n ? s.getRange(1, 1, n, 3).getValues() : [];\n}\nfunction reply_(name, since) {\n  const docs = {};\n  rows_(name).forEach(r => { if (r[0] && Number(r[2]) >= since) docs[r[0]] = JSON.parse(r[1]); });\n  return ContentService.createTextOutput(JSON.stringify({ app: name, now: Date.now(), docs }))\n    .setMimeType(ContentService.MimeType.JSON);\n}\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  return reply_(name_(p.s), Number(p.since || 0));\n}\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const q = JSON.parse(e.postData.contents), name = name_(q.s), s = sheet_(name), rows = rows_(name);\n    Object.keys(q.put || {}).forEach(k => {\n      const i = rows.findIndex(r => r[0] === k), d = q.put[k];\n      if (i >= 0 && JSON.parse(rows[i][1]).v > d.v) return; // 新しい方を残す\n      const line = [k, JSON.stringify(d), Date.now()];\n      if (i >= 0) { s.getRange(i + 1, 1, 1, 3).setValues([line]); rows[i] = line; }\n      else { s.appendRow(line); rows.push(line); }\n    });\n    SpreadsheetApp.flush();\n    return reply_(name, Number(q.since || 0));\n  } finally { lock.releaseLock(); }\n}\n";
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ERA=[['憲法','#31559c'],['人権','#7b4a9e'],['国会','#9c3f2b'],['内閣','#a87412'],['裁判所','#2f7d4f'],['選挙','#b0446c'],['地方自治','#6d7a1f'],['税・くらし','#a8512f'],['国連','#1c7a9c'],['世界','#59606b'],['時事','#8a4b6e']];
+const PRI=new Set(['6年','ない','拒否権','ロシアは常任理事国で、拒否権をもっているから','アメリカ、イギリス、フランス、ロシア、中国','安全保障理事会','衆議院の優越','国民主権','基本的人権','平和主義','天皇','法律','生存権','第25条','高市早苗','防災庁','ハザードマップ','条例','総辞職']);
+const C={unit:'分野',ask:'それはどこの話？',short:'どこの話',tiers:['大事な内容','次に大事な内容'],alias:{税:'税・くらし',くらし:'税・くらし',地方:'地方自治',裁判:'裁判所',国際連合:'国連'},cut:/の話$/,can:E=>/国会|内閣|裁判所|地方自治|国連/.test(E[0]),suf:e=>e,tell:E=>'「'+E[0]+'」の話です。'};
+const EI=Object.fromEntries(ERA.map((e,i)=>[e[0],i])),shown=e=>e.replace(/昭和戦(前|後)/,'昭和');
+const TYPE={し:'しくみ・言葉',数:'数字',権:'権利',役:'だれの仕事か',事:'できごと',理:'なぜ？の問題'};
+$('band').innerHTML=ERA.map(e=>`<span style="background:${e[1]}">${e[0].replace('昭和戦','昭和<br>戦').replace('安土桃山','安土<br>桃山').replace('・','・<br>')}</span>`).join('');
+const band=e=>{$('band').className=e===undefined?'':'dim';[...$('band').children].forEach((x,i)=>x.classList.toggle('on',i===EI[e]))};
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const D0=()=>dstr(new Date),plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
+// ---- 保存。docs の1つ1つに v（時刻）があり、新しい方を残す。端末は自分の日ごとの記録だけを書く ----
+const SUBJ='koumin',URLKEY='kodomo_koto_gas',KEY='koumin_koto_v1';let L={dev:'',gas:'',furi:1,docs:{},dirty:{}},canSave=true;
+try{const t=localStorage.getItem(KEY);if(t)L={...L,...JSON.parse(t)}}catch(e){canSave=false}
+if(!L.dev)L.dev=Math.random().toString(36).slice(2,8);
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));canSave=true}catch(e){canSave=false}};
+const put=(k,d)=>{L.docs[k]={...d,v:Math.max(Date.now(),(L.docs[k]?.v||0)+1)};L.dirty[k]=1;keep();calc();push()};
+function merge(docs){let ch=false;for(const k in docs){const r=docs[k],l=L.docs[k];if(r&&typeof r==='object'&&(!l||r.v>l.v)){L.docs[k]=JSON.parse(JSON.stringify(r));delete L.dirty[k];ch=true}else if(l&&r&&l.v===r.v)delete L.dirty[k]}if(ch){keep();calc();changed()}return ch}
+const conf=()=>({nw:4,rg:0,era:1,own:'',...(L.docs.conf||{})});
+// 前の音声版（歴史だけ）の記録があれば、引きつぐ
+if(SUBJ==='rekishi')try{const o=JSON.parse(localStorage.getItem('rekishi_koto_v1')||'null');if(o&&!L.old){L.old=1;if(Object.keys(o.rec||{}).length){L.docs['base_'+L.dev]={v:Date.now(),t:Date.now(),rec:o.rec,day:o.day||{}};L.dirty['base_'+L.dev]=1}if(o.own&&!L.docs.conf){L.docs.conf={...conf(),own:o.own,v:1};L.dirty.conf=1}keep()}}catch(e){}
+// ---- 問題 ----
+let Q=[],BY={};
+const ruby=s=>esc(s).replace(/\{(.+?)\|(.+?)\}/g,'<ruby>$1<rt>$2</rt></ruby>'),plain=s=>s.replace(/\{(.+?)\|.+?\}/g,'$1');
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);return(h^h>>>15)>>>0};
+function parseOwn(t){const ok=[],bad=[];t.split('\n').forEach((l,i)=>{if(!l.trim())return;const c=l.split(/\t|,|，/).map(x=>x.trim()),e0=(c[3]||'').replace(C.cut,'');const e=EI[e0]!==undefined?e0:C.alias[e0]||'';if(c.length<4||!c[0]||!c[1]||!c[2]||!e){bad.push(i+1);return}ok.push([e,'自',c[0],c[1],c[2],0,0])});return{ok,bad}}
+function build(){Q=[];BY={};for(const d of[...DATA,...parseOwn(conf().own).ok]){const eras=d[0].split('/');let id=d[3];if(BY[id])id+='@'+eras[0];if(BY[id])id+='@'+plain(d[2]);
+  const q={id,eras,type:d[1],q:d[2],a:d[3],y:d[4],tier:d[5],pri:PRI.has(d[3]),note:d[7]||'',e0:d[6]&&SUBJ==='rekishi'?null:eras[0]};q.ask=!d[6]&&C.can(eras)&&!eras.some(e=>(plain(d[2])+d[3]).includes(shown(e)));Q.push(q);BY[id]=q}}
+// ---- 記録を計算する。答え1回＝[時刻, 問題, 〇×, 時代〇×, 出し方, 言った時代] ----
+// 1回目から正解：10日後、そのまた10日後（＝20日後）。1度でもまちがえた問題：次の日、3日後、7日後、14日後。
+// 記録に入れるのは1日1回。その日に×だった問題のやり直しは、〇も×も入れない。その日に〇だった問題は、×になったときだけ入れる。
+const AGAIN=[1,3,7,14,30],FIRST=[10,10,10,30];let R={},P={},DAY={},MIX={},DONE=new Set,ownText;
+const isX=r=>r.h.endsWith('0'),skip=(r,d,g)=>!!r&&r.last===d&&(isX(r)||!!g);
+function apply(rec,e){const[t,id,g,er]=e,d=dstr(new Date(t));if(skip(rec[id],d,g))return false;const r=rec[id]??={c:0,w:0,s:0,h:'',ec:0,ew:0};if(g){r.c++;r.s++}else{r.w++;r.s=0}r.h=(r.h+(g?1:0)).slice(-10);r.last=d;r.due=plus(d,r.w?AGAIN[Math.min(r.s,4)]:FIRST[Math.min(r.s,3)]);if(er===1)r.ec++;if(er===0){r.ew++;r.due=plus(d,1)}return true}
+function calc(){if(ownText!==conf().own){ownText=conf().own;build()}const t0=L.docs.reset?.v||0,day=D0();R={};DAY={};MIX={};DONE=new Set;const ev=[];
+  for(const k in L.docs){const d=L.docs[k];if(k.startsWith('base_')&&d.t>t0){for(const id in d.rec||{})if(!R[id]||(d.rec[id].last||'')>(R[id].last||''))R[id]={...d.rec[id]};for(const x in d.day||{}){const y=DAY[x]??={c:0,w:0,ec:0,ew:0,p:0,k:0},z=d.day[x];y.c+=z.c;y.w+=z.w;y.ec+=z.ec;y.ew+=z.ew;y.k+=z.c+z.w}}if(k.startsWith('d_'))for(const e of d.ev||[])if(e[0]>t0)ev.push(e)}
+  ev.sort((a,b)=>a[0]-b[0]);P=null;for(const e of ev){const d=dstr(new Date(e[0]));if(d>=day&&!P)P=structuredClone(R);const ok=apply(R,e);if(d===day)DONE.add(e[1]);if(!ok)continue;const y=DAY[d]??={c:0,w:0,ec:0,ew:0,p:0,k:0};e[2]?y.c++:y.w++;if(e[3]===1)y.ec++;if(e[3]===0)y.ew++;e[4]==='p'?y.p++:y.k++;if(e[3]===0&&e[5]&&BY[e[1]]){const m=BY[e[1]].eras[0]+'>'+e[5];MIX[m]=(MIX[m]||0)+1}}P??=structuredClone(R)}
+const myKey=()=>'d_'+D0()+'_'+L.dev,mine=()=>(L.docs[myKey()]?.ev||[]).map(e=>[...e]);
+// きょうの問題。きのうまでの記録だけから決めるので、どの端末でも同じ並びになる
+// 復習（まちがえたことのある問題が先）＋新しい問題（大事なものが先）
+function plan(){const t=D0(),c=conf(),h=q=>hash(t+q.id),due=Q.filter(q=>P[q.id]?.due<=t).sort((a,b)=>!!P[b.id].w-!!P[a.id].w||h(a)-h(b)),fresh=Q.filter(q=>!P[q.id]).sort((a,b)=>a.tier-b.tier||b.pri-a.pri||h(a)-h(b)),inS=fresh.filter(q=>q.tier<=c.rg),nw=inS.slice(0,c.nw),rest=fresh.filter(q=>!nw.includes(q)),add=rest.slice(0,L.docs['x_'+t]?.add||0);
+  const ids=[...due,...nw,...add].map(q=>q.id);return{ids,due:due.length,nw:nw.length+add.length,fresh,end:!inS.some(q=>!R[q.id]),left:ids.filter(i=>!DONE.has(i)),more:rest.length>add.length}}
+// ---- 共有（Claudeのページでは db、GitHubではスプレッドシート） ----
+let db=null,link='none',busy=false,since=0;
+const state=(s,t)=>{link=s;const e=$('sync');e.className='sub '+(s==='on'?'on':s==='bad'?'bad':'');e.textContent=t||(s==='on'?'つながっています。どの端末で答えても、同じ記録に入ります。':s==='bad'?'いま、つながりません。記録はこの端末にためておき、あとで送ります。':L.gas||window.claude?.use?'つないでいます…':'この端末だけに記録しています。2台で使うには「せってい」の「2台をつなぐ」をしてください。')+(canSave?'':'（この端末には保存できない設定です）')};
+async function push(){if(busy)return;const ks=Object.keys(L.dirty).filter(k=>L.docs[k]);if(!ks.length)return;busy=true;let ok=false;
+  try{if(db){for(const k of ks){const d=L.docs[k],v=d.v;await db.doc('log/'+k).set(JSON.parse(JSON.stringify(d)));if(L.docs[k].v===v)delete L.dirty[k]}keep();ok=true;state('on')}else if(L.gas){await gas(ks);ok=true}}catch(e){if(db||L.gas)state('bad')}
+  busy=false;if(ok&&Object.keys(L.dirty).length)push()}
+async function gas(ks=[]){const put=Object.fromEntries(ks.map(k=>[k,L.docs[k]]));const c=new AbortController,tm=setTimeout(()=>c.abort(),25000);
+  try{const r=await fetch(ks.length?L.gas:L.gas+'?s='+SUBJ+'&since='+since+'&t='+Date.now(),ks.length?{method:'POST',body:JSON.stringify({s:SUBJ,put,since}),signal:c.signal}:{signal:c.signal});const j=await r.json();if(j.app!==SUBJ)throw 0;since=Math.max(0,j.now-60000);merge(j.docs);for(const k of ks)if(L.docs[k].v===put[k].v)delete L.dirty[k];keep();state('on')}finally{clearTimeout(tm)}}
+async function pull(){if(!L.gas||db||document.hidden||busy)return;busy=true;try{await gas()}catch(e){state('bad')}busy=false;push()}
+async function connect(){const h=location.hash.match(/^#gas-([\w-]+)$/);if(h){try{const u=atob(h[1].replace(/-/g,'+').replace(/_/g,'/'));if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){L.gas=u;keep()}}catch(e){}history.replaceState(null,'',location.pathname)}
+  // つなぎ先のURLは、同じ場所に置いたほかの教科のアプリとも共有する
+  if(!window.claude?.use)try{if(!L.gas){L.gas=localStorage.getItem(URLKEY)||'';if(L.gas)for(const k in L.docs)L.dirty[k]=1}else localStorage.setItem(URLKEY,L.gas);keep()}catch(e){}
+  state('none');if(window.claude?.use){$('gasBox').hidden=true;db=await claude.use('db').catch(()=>null);if(db){const tm=setTimeout(()=>state('bad'),10000);db.collection('log').limit(1000).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);merge(Object.fromEntries(s.docs.map(d=>[d.id,d.data()])));if(!s.metadata.fromCache){if(link!=='on')state('on');push()}},()=>{clearTimeout(tm);state('bad')});return}state('bad','記録を共有できません。Claudeにログインして開いてください。いまはこの端末だけに記録します。');return}
+  pull();setInterval(pull,15000);document.addEventListener('visibilitychange',()=>pull())}
+addEventListener('online',()=>{pull();push()});setInterval(push,20000);
+// ---- 画面 ----
+let view='home';const show=v=>{view=v;for(const x of['home','play','done','rep','set'])$(x).hidden=x!==v;document.body.classList.toggle('nofuri',!+L.furi);if(v!=='play')band();scrollTo(0,0)};
+const weakOf=r=>r&&(r.h.endsWith('0')||(r.w>=2&&r.s<3)||r.ew>r.ec),weakList=(n=0)=>Q.filter(q=>n?R[q.id]?.w>=n:weakOf(R[q.id])).sort((a,b)=>R[b.id].w-R[a.id].w);
+const wk=()=>+document.querySelector('[name=wk]:checked').value;
+function drawHome(){const p=plan(),left=p.left.length,y=DAY[D0()],f=i=>p.fresh.filter(q=>q.tier===i&&!R[q.id]).length;
+  $('tLabel').textContent=!left?'きょうの分は終わりました':left<p.ids.length?'きょうの残り':'きょうの問題';$('tNum').textContent=left||(y?.c??0);$('tUnit').textContent=left?'問':'問 正解';
+  $('tNote').textContent=(left?`きょうは、復習 ${p.due}問と、新しい問題 ${p.nw}問です。`:'')+(y?`答えたのは ${y.c+y.w}問（読んでもらって ${y.p}、自分で ${y.k}）。`:'')+(p.end?'選んだ範囲は、全部1回ずつ出ました。':'')+`まだの問題：${C.tiers[0]} ${f(0)}、${C.tiers[1]} ${f(1)}、そのほか ${f(2)}`;
+  $('goP').hidden=$('goC').hidden=!left;$('more').hidden=!!left||!p.more;
+  document.querySelectorAll('[name=wk]').forEach(x=>x.parentNode.querySelector('b').textContent=weakList(+x.value).length+'問');
+  const w=weakList(wk()).length;$('wNote').textContent=w?'その日にまちがえた問題は、やり直しても記録に入りません。次の日に、もう一度出ます。':'まちがえた問題が、ここにたまります。';$('weakP').disabled=$('weakC').disabled=!w}
+const home=()=>{S=null;show('home');drawHome()};
+function changed(){if(view==='home')drawHome();if(view==='rep')report();if(view==='play'&&S?.kind==='day'&&S.phase==='q'&&DONE.has(S.id))ask('もう1台で答えたので、次へ進みました。')}
+// ---- 練習 ----
+let S=null;const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const btns=a=>$('btns').replaceChildren(...a.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=f;return b}));
+function begin(kind,who,ids){S={kind,who,ids,pos:0,log:[],seg:0};show('play');ask()}
+const todo=()=>S.kind==='day'?plan().left:S.ids.slice(S.pos);
+function card(q,c){const a=$('ans');a.hidden=false;a.className=c||'';a.querySelector('.y').textContent=/[一-龥A-Z]/.test(q.a)?q.y:'';a.querySelector('.a').textContent=q.a;a.querySelector('.a').style.fontSize=q.a.length>12?'clamp(24px,4.4vw,36px)':'';a.querySelector('.n').innerHTML=ruby(q.note);a.querySelector('.e').textContent=q.ask?q.eras.map(C.suf).join('、'):''}
+function ask(note){const T=todo();if(!T.length||S.seg>=10)return finish(!T.length);const q=BY[T[0]];S.id=q.id;S.phase='q';show('play');
+  $('q').innerHTML=ruby(q.q);$('ans').hidden=$('eras').hidden=true;$('undo').hidden=!S.log.length;const rr=R[q.id],hi=rr?.last===D0()?(isX(rr)?'練習です。きょうの記録には入りません。':'きょう正解した問題です。〇は記録に入りません。'):'';const tot=S.kind==='day'?plan().ids.length:S.ids.length,dn=tot-T.length;$('cnt').textContent=`${dn+1} / ${tot}`;$('bar').firstChild.style.width=dn/tot*100+'%';
+  if(S.who==='p'){band(q.e0);card(q);$('state').textContent=note||hi+(q.type==='理'?'読んであげてください。下の言葉が言えたら〇です。':'読んであげてください。3秒で出なければ×です。');btns([['×',()=>mark(q,0),'ng'],['〇',()=>mark(q,1),'ok']])}
+  else{band(null);$('state').textContent=note||hi+'声に出して答えてから、おしてください。';btns([['答えを見る',()=>{S.phase='a';card(q);$('ans').querySelector('.e').textContent='';$('state').textContent='言えましたか？';btns([['言えなかった',()=>mark(q,0),'ng'],['言えた',()=>mark(q,1),'ok']])},'go']])}}
+// 1回分を書く。時代の〇×は、あとから同じ行に足す
+function write(f){const ev=mine();f(ev);put(myKey(),{ev})}
+function mark(q,g){S.phase='m';const t=Date.now(),nc=skip(R[q.id],D0(),g);write(ev=>ev.push([t,q.id,g,null,S.who,'']));S.log.push({t,id:q.id,nc});S.seg++;if(S.kind!=='day')S.pos++;$('undo').hidden=true;card(q,g?'ok':'ng');
+  if(!g){band(q.e0);$('state').textContent=S.who==='p'?'答えを教えて、いっしょに言ってください。あした、もう一度出ます。':'答えを声に出して言ってみよう。あした、もう一度出ます。';return btns([['つぎへ',()=>ask(),'go']])}
+  if(nc||!q.ask||!+conf().era)return ask();
+  const era=(ok,said)=>{write(ev=>{const e=ev.find(x=>x[0]===t&&x[1]===q.id);if(e){e[3]=ok;e[5]=said||''}})};
+  if(S.who==='p'){$('state').textContent='「'+C.ask+'」と聞いてください。';return btns([['×',()=>{era(0);ask()},'ng'],['〇',()=>{era(1);ask()},'ok']])}
+  $('ans').querySelector('.e').textContent='';$('state').textContent=C.ask;btns([]);$('eras').hidden=false;
+  $('eras').replaceChildren(...ERA.filter(e=>C.can([e[0]])&&e[0]!=='昭和戦前').map(e=>{const b=document.createElement('button');b.textContent=shown(e[0]);b.style.background=e[1];b.onclick=()=>{const ok=q.eras.some(x=>shown(x)===shown(e[0]));era(ok?1:0,ok?'':shown(e[0]));$('eras').hidden=true;card(q,ok?'ok':'ng');band(q.eras[0]);$('state').textContent=(ok?'正解。':'おしい。')+C.tell(q.eras);btns([['つぎへ',()=>ask(),'go']])};return b}))}
+$('undo').onclick=()=>{const x=S.log.pop();if(!x)return;S.seg=Math.max(0,S.seg-1);if(S.kind!=='day')S.pos--;const d=mine().some(e=>e[0]===x.t);if(d)write(ev=>ev.splice(ev.findIndex(e=>e[0]===x.t),1));
+  ask('ひとつ前にもどりました。')};
+function finish(end){const ev=Object.fromEntries(mine().map(e=>[e[0],e])),X=S.log.map(x=>ev[x.t]).filter(Boolean),c=X.filter(e=>e[2]).length,er=X.filter(e=>e[3]!==null);S.phase='d';show('done');
+  $('dT').textContent=end?'おつかれさまでした':'10問 おわり。ひと休みしよう';$('dC').textContent=`${c} / ${X.length}`;$('dE').textContent=er.length?`${C.ask} ${er.filter(e=>e[3]).length} / ${er.length} 正解`:S.log.some(x=>x.nc)?`練習 ${S.log.filter(x=>x.nc).length}問は、記録に入りません`:'';
+  const B=[...(end?[]:[['つぎの10問',()=>{S.seg=0;ask()},'go']]),[end?'ホームへ':'きょうはここまで',home,end?'go':'']];$('dB').replaceChildren(...B.map(([t,f,g])=>{const b=document.createElement('button');b.textContent=t;b.className=g;b.onclick=f;return b}));
+  const nc=new Set(S.log.filter(x=>x.nc).map(x=>x.t)),W=X.filter(e=>!e[2]&&!nc.has(e[0]));$('dH').textContent=W.length?'あした もう一度出る問題':nc.size?'新しいまちがいは ありません':'まちがいは ありません';$('dL').replaceChildren(...W.map(e=>{const q=BY[e[1]],d=document.createElement('div');d.innerHTML=`<span><b>${esc(q.a)}</b> （${esc(q.y)}）<small>${esc(plain(q.q))}</small></span>`;const b=document.createElement('button');b.textContent='〇に直す';b.onclick=()=>{write(ev=>{const x=ev.find(y=>y[0]===e[0]);if(x)x[2]=1});finish(end)};d.append(b);return d}))}
+// ---- きろく ----
+const pct=(c,w)=>c+w?Math.round(c/(c+w)*100)+'%':'―',ST=[['まだ','#ebe8d2'],['にがて','#c8371e'],['もう少し','#e9b44c'],['おぼえた','#1f7a5c']],status=q=>{const r=R[q.id];return!r?0:r.h.endsWith('0')?1:r.s>=2?3:2};
+function sums(f){let c=0,w=0,ec=0,ew=0;const s=[0,0,0,0];for(const q of Q)if(f(q)){const r=R[q.id];if(r){c+=r.c;w+=r.w;ec+=r.ec;ew+=r.ew}s[status(q)]++}return{c,w,ec,ew,s,n:s[0]+s[1]+s[2]+s[3]}}
+const marks=h=>[...h].slice(-6).map(x=>x==='1'?'〇':'×').join(''),none='<div><small>まだありません。</small></div>';
+function report(){if(view!=='rep')show('rep');const T=sums(()=>true),X=sums(q=>q.tier===0);
+  $('tiles').innerHTML=[3,2,1,0].map(i=>`<div><b>${T.s[i]}</b>${ST[i][0]}</div>`).join('');$('p3').textContent=`${C.tiers[0].replace('出た','出た内容')} ${X.n}問のうち、おぼえた ${X.s[3]}問、まだ ${X.s[0]}問`;
+  $('key').innerHTML=[3,2,1,0].map(i=>`<span><i style="background:${ST[i][1]}"></i>${ST[i][0]}</span>`).join('');
+  $('eraRows').innerHTML=ERA.map(e=>{const x=sums(q=>q.eras[0]===e[0]);return`<div class="er"><b>${e[0]}</b><div class="b">${[3,2,1].map(i=>x.s[i]?`<i style="width:${x.s[i]/x.n*100}%;background:${ST[i][1]}"></i>`:'').join('')}</div><span>答え ${pct(x.c,x.w)}${C.can([e[0]])?`<br>${C.short} ${pct(x.ec,x.ew)}`:''}</span></div>`}).join('');
+  $('typeRows').innerHTML=Object.entries(TYPE).map(([k,v])=>{const x=sums(q=>q.type===k);return`<div class="er"><b style="font-size:15px;line-height:1.3">${v}</b><div class="b"><i style="width:${x.c+x.w?x.c/(x.c+x.w)*100:0}%;background:var(--main)"></i></div><span>${pct(x.c,x.w)}（${x.c+x.w}回）</span></div>`}).join('');
+  const li=q=>`<div><span><b>${esc(q.a)}</b><small>${q.eras[0]}　${esc(plain(q.q))}</small></span><span>${marks(R[q.id].h)}${R[q.id].ew>R[q.id].ec?`<small>${C.short}×</small>`:''}</span></div>`;
+  $('wrongL').innerHTML=weakList(1).slice(0,40).map(q=>`<div><span><b>${esc(q.a)}</b><small>${q.eras[0]}　${esc(plain(q.q))}</small></span><span><b>${R[q.id].w}回</b><small>${marks(R[q.id].h)}</small></span></div>`).join('')||none;
+  $('weakL').innerHTML=weakList().slice(0,40).map(li).join('')||none;$('goodL').innerHTML=Q.filter(q=>status(q)===3&&!weakOf(R[q.id])).sort((a,b)=>R[b.id].s-R[a.id].s).slice(0,40).map(li).join('')||none;
+  $('mixE').innerHTML=Object.entries(MIX).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([k,n])=>{const[x,y]=k.split('>');return`<div><span><b>${esc(x)}</b><small>「${esc(y)}」とまちがえた</small></span><span>${n}回</span></div>`}).join('')||none;
+  $('days').innerHTML=Object.keys(DAY).sort().reverse().slice(0,40).map(d=>{const x=DAY[d];return`<div><span>${esc(d).replace(/^\d+-0?(\d+)-0?(\d+)$/,'$1月$2日')}<small>${x.c+x.w}問中 ${x.c}問 正解（読んでもらって ${x.p}、自分で ${x.k}）</small></span><b>${pct(x.c,x.w)}</b></div>`}).join('')||none}
+function repText(){const T=sums(()=>true),o=['公民・時事 口頭練習の記録 '+D0(),[3,2,1,0].map(i=>ST[i][0]+T.s[i]).join(' '),'','【'+C.unit+'別】答えの正解率／「'+C.ask+'」の正解率'];ERA.forEach(e=>{const x=sums(q=>q.eras[0]===e[0]);o.push(`${e[0]} ${pct(x.c,x.w)}／${pct(x.ec,x.ew)}`)});o.push('','【種類別】');for(const k in TYPE){const x=sums(q=>q.type===k);o.push(`${TYPE[k]} ${pct(x.c,x.w)}（${x.c+x.w}回）`)}o.push('','【にがて】',...weakList().map(q=>`${q.a}（${q.eras[0]}）${marks(R[q.id].h)}`),'','【まちがえた回数】',...weakList(1).map(q=>`${q.a} ${R[q.id].w}回`),'','【取りちがえた'+C.unit+'】',...Object.entries(MIX).map(([k,n])=>k.replace('>',' → ')+' '+n+'回'),'','【日ごと】',...Object.keys(DAY).sort().map(d=>`${d} ${DAY[d].c}/${DAY[d].c+DAY[d].w}`));return o.join('\n')}
+async function copy(t,el){try{await navigator.clipboard.writeText(t);el.textContent='コピーしました。'}catch(e){el.textContent='コピーできませんでした。'}}
+// ---- ボタン ----
+$('goP').onclick=()=>begin('day','p');$('goC').onclick=()=>begin('day','c');$('more').onclick=()=>{const k='x_'+D0();put(k,{add:(L.docs[k]?.add||0)+10});drawHome()};
+$('wk').onchange=drawHome;const weak=w=>()=>begin('weak',w,shuf(weakList(wk())).sort((a,b)=>DONE.has(a.id)-DONE.has(b.id)).map(q=>q.id));$('weakP').onclick=weak('p');$('weakC').onclick=weak('c');
+$('pick').innerHTML=ERA.map((e,i)=>`<button data-e="${i}" style="background:${e[1]}">${e[0]}</button>`).join('');
+$('pick').onclick=e=>{const i=e.target.dataset?.e;if(i!==undefined)begin('era',document.querySelector('[name=how]:checked').value,shuf(Q.filter(q=>q.eras[0]===ERA[i][0])).sort((a,b)=>(status(a)||1.5)-(status(b)||1.5)).slice(0,40).map(q=>q.id))};
+$('quit').onclick=home;$('toRep').onclick=report;document.querySelectorAll('.back').forEach(b=>b.onclick=home);$('copyRep').onclick=()=>copy(repText(),$('copyMsg'));
+$('toSet').onclick=()=>{const c=conf();for(const k of['nw','rg','era'])$('s_'+k).value=String(c[k]);$('s_furi').value=String(L.furi);$('own').value=c.own;$('gasUrl').value=L.gas;$('bk').value='';show('set')};
+for(const k of['nw','rg','era'])$('s_'+k).onchange=e=>put('conf',{...conf(),[k]:+e.target.value});$('s_furi').onchange=e=>{L.furi=+e.target.value;keep();show('set')};
+$('ownSave').onclick=()=>{const p=parseOwn($('own').value);put('conf',{...conf(),own:$('own').value});$('ownMsg').textContent=`${p.ok.length}問を保存しました。`+(p.bad.length?`${p.bad.join('、')}行目は読みとれませんでした。`:'')};
+$('gasCopy').onclick=()=>copy(GAS_CODE,$('gasMsg'));
+$('gasOn').onclick=async()=>{const u=$('gasUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){$('gasMsg').textContent='「https://script.google.com/macros/s/」で始まり「/exec」で終わるURLを入れてください。';return}L.gas=u;try{localStorage.setItem(URLKEY,u)}catch(e){}since=0;for(const k in L.docs)L.dirty[k]=1;keep();$('gasMsg').textContent='つないでいます…';try{await gas();$('gasMsg').textContent='つながりました。';push()}catch(e){state('bad');$('gasMsg').textContent='つながりません。デプロイの「アクセスできるユーザー」が「全員」か、確かめてください。'}};
+$('gasLink').onclick=()=>L.gas?copy(location.href.split('#')[0]+'#gas-'+btoa(L.gas).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),$('gasMsg')):$('gasMsg').textContent='先に「つなぐ」をしてください。';
+$('bkOut').onclick=()=>{const t=JSON.stringify(L.docs);$('bk').value=t;copy(t,$('bkMsg'))};
+$('bkIn').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||typeof o!=='object'||!Object.values(o).every(d=>d&&d.v))throw 0;merge(o);for(const k in o)L.dirty[k]=1;keep();push();$('bkMsg').textContent='戻しました。'}catch(e){$('bkMsg').textContent='ひかえの文字を全部はりつけてください。'}};
+let arm=0;$('wipe').onclick=()=>{if(Date.now()-arm>5000){arm=Date.now();$('bkMsg').textContent='つないだ端末すべての記録が消えます。本当に消すなら、もう一度おしてください。';return}arm=0;put('reset',{});$('bkMsg').textContent='記録を消しました。'};
+let day=D0();setInterval(()=>{if(D0()!==day){day=D0();calc();if(view==='home')drawHome()}},30000);
+calc();home();connect();
+}
+</script>
+</body>
+</html>
